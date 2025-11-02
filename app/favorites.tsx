@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { getFavorites, removeFromFavorites, Movie } from '../services/database';
+import { getFavorites, removeFromFavorites, Movie, initDatabase } from '../services/database';
 import { getPosterUrl } from '../services/tmdb';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -12,6 +12,18 @@ export default function FavoritesScreen() {
   const router = useRouter();
   const [favorites, setFavorites] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Initialize database on mount
+    const init = async () => {
+      try {
+        await initDatabase();
+      } catch (error) {
+        console.error('Failed to initialize database:', error);
+      }
+    };
+    init();
+  }, []);
 
   useFocusEffect(
     React.useCallback(() => {

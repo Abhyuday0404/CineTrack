@@ -4,15 +4,16 @@ import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { MovieCard } from '../components/MovieCard';
-import { searchMovies, OMDBMovie } from '../services/tmdb';
+import { searchMovies, Movie } from '../services/tmdb';
 
 export default function MoviesScreen() {
   const { isDark } = useTheme();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
-  const [movies, setMovies] = useState<OMDBMovie[]>([]);
+  const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searchType, setSearchType] = useState<'all' | 'movie' | 'series'>('all');
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
@@ -23,22 +24,23 @@ export default function MoviesScreen() {
     setLoading(true);
     setError(null);
     try {
-      const response = await searchMovies(searchQuery);
+      const typeParam = searchType === 'all' ? '' : searchType;
+      const response = await searchMovies(searchQuery, 1, typeParam);
       if (response.Response === 'False') {
-        setError(response.Error || 'No movies found');
+        setError(response.Error || 'No results found');
         setMovies([]);
       } else {
         setMovies(response.Search);
       }
     } catch (err) {
-      setError('Failed to search movies. Please check your API key.');
+      setError('Failed to search. Please check your API key.');
       console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleMoviePress = (movie: OMDBMovie) => {
+  const handleMoviePress = (movie: Movie) => {
     router.push({
       pathname: '/movie-details',
       params: { id: movie.imdbID },
@@ -49,18 +51,48 @@ export default function MoviesScreen() {
     <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
       <Stack.Screen
         options={{
-          title: 'Movies',
+          title: 'Movies & Series',
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
         }}
       />
 
       <View className="px-4 pt-4">
+        {/* Search Type Filter */}
+        <View className="flex-row gap-2 mb-3">
+          {(['all', 'movie', 'series'] as const).map((type) => (
+            <TouchableOpacity
+              key={type}
+              onPress={() => setSearchType(type)}
+              className={`px-4 py-2 rounded-lg ${
+                searchType === type
+                  ? isDark
+                    ? 'bg-indigo-600'
+                    : 'bg-indigo-500'
+                  : isDark
+                    ? 'bg-slate-800'
+                    : 'bg-slate-200'
+              }`}>
+              <Text
+                className={`font-medium ${
+                  searchType === type
+                    ? 'text-white'
+                    : isDark
+                      ? 'text-slate-300'
+                      : 'text-slate-700'
+                }`}>
+                {type === 'all' ? 'All' : type === 'movie' ? 'Movies' : 'Series'}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Search Input */}
         <View className="flex-row gap-2 mb-4">
           <TextInput
             className={`flex-1 px-4 py-3 rounded-lg ${
               isDark ? 'bg-slate-800 text-slate-100' : 'bg-slate-100 text-slate-900'
             }`}
-            placeholder="Search movies..."
+            placeholder={`Search ${searchType === 'all' ? 'movies & series' : searchType === 'movie' ? 'movies' : 'series'}...`}
             placeholderTextColor={isDark ? '#94a3b8' : '#64748b'}
             value={searchQuery}
             onChangeText={setSearchQuery}

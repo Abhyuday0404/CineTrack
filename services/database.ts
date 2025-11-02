@@ -70,50 +70,56 @@ async function migrateDatabase(database: SQLite.SQLiteDatabase) {
 export async function initDatabase() {
   if (db) return db;
   
-  db = await SQLite.openDatabaseAsync('movies.db');
-  
-  // Check and migrate if needed
-  await migrateDatabase(db);
-  
-  // Create favorites table
-  await db.execAsync(`
-    CREATE TABLE IF NOT EXISTS favorites (
-      imdbID TEXT PRIMARY KEY,
-      Title TEXT NOT NULL,
-      Year TEXT,
-      Plot TEXT,
-      Poster TEXT,
-      Genre TEXT,
-      imdbRating TEXT,
-      Runtime TEXT,
-      Director TEXT,
-      Actors TEXT,
-      added_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-  
-  // Create streaming sources table
-  await db.execAsync(`
-    CREATE TABLE IF NOT EXISTS streaming_sources (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      imdbID TEXT NOT NULL,
-      source_id INTEGER,
-      name TEXT NOT NULL,
-      type TEXT NOT NULL,
-      region TEXT NOT NULL,
-      web_url TEXT,
-      price REAL,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (imdbID) REFERENCES favorites(imdbID) ON DELETE CASCADE
-    );
-  `);
-  
-  // Create index for faster queries
-  await db.execAsync(`
-    CREATE INDEX IF NOT EXISTS idx_streaming_imdbID ON streaming_sources(imdbID);
-  `);
-  
-  return db;
+  try {
+    db = await SQLite.openDatabaseAsync('movies.db');
+    
+    // Check and migrate if needed
+    await migrateDatabase(db);
+    
+    // Create favorites table
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS favorites (
+        imdbID TEXT PRIMARY KEY,
+        Title TEXT NOT NULL,
+        Year TEXT,
+        Plot TEXT,
+        Poster TEXT,
+        Genre TEXT,
+        imdbRating TEXT,
+        Runtime TEXT,
+        Director TEXT,
+        Actors TEXT,
+        added_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    
+    // Create streaming sources table
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS streaming_sources (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        imdbID TEXT NOT NULL,
+        source_id INTEGER,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL,
+        region TEXT NOT NULL,
+        web_url TEXT,
+        price REAL,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (imdbID) REFERENCES favorites(imdbID) ON DELETE CASCADE
+      );
+    `);
+    
+    // Create index for faster queries
+    await db.execAsync(`
+      CREATE INDEX IF NOT EXISTS idx_streaming_imdbID ON streaming_sources(imdbID);
+    `);
+    
+    console.log('Database initialized successfully');
+    return db;
+  } catch (error) {
+    console.error('Failed to initialize database:', error);
+    throw error;
+  }
 }
 
 export async function addToFavorites(movie: Movie) {
@@ -143,12 +149,17 @@ export async function removeFromFavorites(imdbID: string) {
 }
 
 export async function isFavorite(imdbID: string): Promise<boolean> {
-  const database = await initDatabase();
-  const result = await database.getFirstAsync<{ count: number }>(
-    'SELECT COUNT(*) as count FROM favorites WHERE imdbID = ?',
-    [imdbID]
-  );
-  return (result?.count ?? 0) > 0;
+  try {
+    const database = await initDatabase();
+    const result = await database.getFirstAsync<{ count: number }>(
+      'SELECT COUNT(*) as count FROM favorites WHERE imdbID = ?',
+      [imdbID]
+    );
+    return (result?.count ?? 0) > 0;
+  } catch (error) {
+    console.error('Error checking favorite status:', error);
+    return false;
+  }
 }
 
 export async function getFavorites(): Promise<Movie[]> {
@@ -189,12 +200,17 @@ export async function getStreamingSources(
   imdbID: string,
   region: string = 'IN'
 ): Promise<StoredStreamingSource[]> {
-  const database = await initDatabase();
-  const sources = await database.getAllAsync<StoredStreamingSource>(
-    'SELECT * FROM streaming_sources WHERE imdbID = ? AND region = ? ORDER BY type, name',
-    [imdbID, region]
-  );
-  return sources;
+  try {
+    const database = await initDatabase();
+    const sources = await database.getAllAsync<StoredStreamingSource>(
+      'SELECT * FROM streaming_sources WHERE imdbID = ? AND region = ? ORDER BY type, name',
+      [imdbID, region]
+    );
+    return sources;
+  } catch (error) {
+    console.error('Error getting streaming sources:', error);
+    return [];
+  }
 }
 
 export async function clearOldStreamingSources(daysOld: number = 7): Promise<void> {

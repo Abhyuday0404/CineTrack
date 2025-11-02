@@ -49,10 +49,12 @@ export function getPosterUrl(poster: string | undefined): string | null {
   return poster;
 }
 
-export async function searchMovies(query: string, page: number = 1): Promise<OMDBSearchResponse> {
+export async function searchMovies(query: string, page: number = 1, type: string = ''): Promise<OMDBSearchResponse> {
   try {
+    // Build URL with optional type parameter (movie, series, or empty for all)
+    const typeParam = type ? `&type=${type}` : '';
     const response = await fetch(
-      `${OMDB_BASE_URL}/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(query)}&page=${page}&type=movie`
+      `${OMDB_BASE_URL}/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(query)}&page=${page}${typeParam}`
     );
     
     if (!response.ok) {

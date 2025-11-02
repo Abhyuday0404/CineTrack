@@ -12,7 +12,8 @@ import {
   isFavorite, 
   Movie,
   saveStreamingSources,
-  getStreamingSources as getStoredStreamingSources
+  getStreamingSources as getStoredStreamingSources,
+  initDatabase
 } from '../services/database';
 
 export default function MovieDetailsScreen() {
@@ -25,6 +26,18 @@ export default function MovieDetailsScreen() {
   const [savingFavorite, setSavingFavorite] = useState(false);
   const [streamingSources, setStreamingSources] = useState<StreamingSource[]>([]);
   const [loadingStreaming, setLoadingStreaming] = useState(false);
+
+  useEffect(() => {
+    // Initialize database first
+    const init = async () => {
+      try {
+        await initDatabase();
+      } catch (error) {
+        console.error('Failed to initialize database:', error);
+      }
+    };
+    init();
+  }, []);
 
   useEffect(() => {
     if (id) {
