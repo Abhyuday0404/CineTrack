@@ -51,7 +51,14 @@ export default function MoviesScreen() {
     <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
       <Stack.Screen
         options={{
-          title: 'Movies & Series',
+          title: 'MovieTracker',
+          headerStyle: {
+            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+          },
+          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
         }}
       />

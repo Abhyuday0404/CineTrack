@@ -16,18 +16,6 @@ export default function FavoritesScreen() {
 
   const statusOptions: (WatchStatus | 'All')[] = ['All', 'To Watch', 'Watching', 'Completed', 'Dropped'];
 
-  useEffect(() => {
-    // Initialize database on mount
-    const init = async () => {
-      try {
-        await initDatabase();
-      } catch (error) {
-        console.error('Failed to initialize database:', error);
-      }
-    };
-    init();
-  }, []);
-
   useFocusEffect(
     React.useCallback(() => {
       loadFavorites();
@@ -153,7 +141,14 @@ export default function FavoritesScreen() {
     <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
       <Stack.Screen
         options={{
-          title: 'My Library',
+          title: 'MovieTracker',
+          headerStyle: {
+            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+          },
+          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
         }}
       />

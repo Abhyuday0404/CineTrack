@@ -35,18 +35,6 @@ export default function MovieDetailsScreen() {
   const watchStatusOptions: WatchStatus[] = ['To Watch', 'Watching', 'Completed', 'Dropped'];
 
   useEffect(() => {
-    // Initialize database first
-    const init = async () => {
-      try {
-        await initDatabase();
-      } catch (error) {
-        console.error('Failed to initialize database:', error);
-      }
-    };
-    init();
-  }, []);
-
-  useEffect(() => {
     if (id) {
       loadMovieDetails();
       checkFavoriteStatus();
@@ -208,7 +196,14 @@ export default function MovieDetailsScreen() {
     <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
       <Stack.Screen
         options={{
-          title: movie.Title,
+          title: 'MovieTracker',
+          headerStyle: {
+            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+          },
+          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
         }}
       />

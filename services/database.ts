@@ -30,6 +30,7 @@ export interface StoredStreamingSource {
 }
 
 let db: SQLite.SQLiteDatabase | null = null;
+let initPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 async function migrateDatabase(database: SQLite.SQLiteDatabase) {
   try {
@@ -80,59 +81,70 @@ async function migrateDatabase(database: SQLite.SQLiteDatabase) {
 }
 
 export async function initDatabase() {
+  // If database already initialized, return it
   if (db) return db;
   
-  try {
-    db = await SQLite.openDatabaseAsync('movies.db');
-    
-    // Check and migrate if needed
-    await migrateDatabase(db);
-    
-    // Create favorites table
-    await db.execAsync(`
-      CREATE TABLE IF NOT EXISTS favorites (
-        imdbID TEXT PRIMARY KEY,
-        Title TEXT NOT NULL,
-        Year TEXT,
-        Plot TEXT,
-        Poster TEXT,
-        Genre TEXT,
-        imdbRating TEXT,
-        Runtime TEXT,
-        Director TEXT,
-        Actors TEXT,
-        watchStatus TEXT DEFAULT 'To Watch',
-        added_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
-    
-    // Create streaming sources table
-    await db.execAsync(`
-      CREATE TABLE IF NOT EXISTS streaming_sources (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        imdbID TEXT NOT NULL,
-        source_id INTEGER,
-        name TEXT NOT NULL,
-        type TEXT NOT NULL,
-        region TEXT NOT NULL,
-        web_url TEXT,
-        price REAL,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (imdbID) REFERENCES favorites(imdbID) ON DELETE CASCADE
-      );
-    `);
-    
-    // Create index for faster queries
-    await db.execAsync(`
-      CREATE INDEX IF NOT EXISTS idx_streaming_imdbID ON streaming_sources(imdbID);
-    `);
-    
-    console.log('Database initialized successfully');
-    return db;
-  } catch (error) {
-    console.error('Failed to initialize database:', error);
-    throw error;
-  }
+  // If initialization is in progress, wait for it
+  if (initPromise) return initPromise;
+  
+  // Start new initialization
+  initPromise = (async () => {
+    try {
+      const database = await SQLite.openDatabaseAsync('movies.db');
+      
+      // Check and migrate if needed
+      await migrateDatabase(database);
+      
+      // Create favorites table
+      await database.execAsync(`
+        CREATE TABLE IF NOT EXISTS favorites (
+          imdbID TEXT PRIMARY KEY,
+          Title TEXT NOT NULL,
+          Year TEXT,
+          Plot TEXT,
+          Poster TEXT,
+          Genre TEXT,
+          imdbRating TEXT,
+          Runtime TEXT,
+          Director TEXT,
+          Actors TEXT,
+          watchStatus TEXT DEFAULT 'To Watch',
+          added_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+      
+      // Create streaming sources table
+      await database.execAsync(`
+        CREATE TABLE IF NOT EXISTS streaming_sources (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          imdbID TEXT NOT NULL,
+          source_id INTEGER,
+          name TEXT NOT NULL,
+          type TEXT NOT NULL,
+          region TEXT NOT NULL,
+          web_url TEXT,
+          price REAL,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (imdbID) REFERENCES favorites(imdbID) ON DELETE CASCADE
+        );
+      `);
+      
+      // Create index for faster queries
+      await database.execAsync(`
+        CREATE INDEX IF NOT EXISTS idx_streaming_imdbID ON streaming_sources(imdbID);
+      `);
+      
+      console.log('Database initialized successfully');
+      db = database;
+      return database;
+    } catch (error) {
+      console.error('Failed to initialize database:', error);
+      initPromise = null; // Reset so it can be retried
+      throw error;
+    }
+  })();
+  
+  return initPromise;
 }
 
 export async function addToFavorites(movie: Movie) {
