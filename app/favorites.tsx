@@ -3,7 +3,7 @@ import { View, Text, FlatList, TouchableOpacity, Image, Alert } from 'react-nati
 import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { getFavorites, removeFromFavorites, Movie, initDatabase } from '../services/database';
+import { getFavorites, removeFromFavorites, Movie, initDatabase, WatchStatus } from '../services/database';
 import { getPosterUrl } from '../services/tmdb';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -12,6 +12,9 @@ export default function FavoritesScreen() {
   const router = useRouter();
   const [favorites, setFavorites] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<WatchStatus | 'All'>('All');
+
+  const statusOptions: (WatchStatus | 'All')[] = ['All', 'To Watch', 'Watching', 'Completed', 'Dropped'];
 
   useEffect(() => {
     // Initialize database on mount
@@ -28,18 +31,34 @@ export default function FavoritesScreen() {
   useFocusEffect(
     React.useCallback(() => {
       loadFavorites();
-    }, [])
+    }, [statusFilter])
   );
 
   const loadFavorites = async () => {
     setLoading(true);
     try {
-      const favs = await getFavorites();
+      const filter = statusFilter === 'All' ? undefined : statusFilter;
+      const favs = await getFavorites(filter);
       setFavorites(favs);
     } catch (err) {
       console.error('Error loading favorites:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const getStatusColor = (status: WatchStatus | undefined) => {
+    switch (status) {
+      case 'To Watch':
+        return isDark ? 'bg-blue-600' : 'bg-blue-500';
+      case 'Watching':
+        return isDark ? 'bg-green-600' : 'bg-green-500';
+      case 'Completed':
+        return isDark ? 'bg-purple-600' : 'bg-purple-500';
+      case 'Dropped':
+        return isDark ? 'bg-red-600' : 'bg-red-500';
+      default:
+        return isDark ? 'bg-slate-600' : 'bg-slate-500';
     }
   };
 
@@ -108,6 +127,11 @@ export default function FavoritesScreen() {
                 {item.imdbRating}
               </Text>
             </View>
+            {item.watchStatus && (
+              <View className={`self-start px-2 py-1 rounded-md mb-2 ${getStatusColor(item.watchStatus)}`}>
+                <Text className="text-white text-xs font-semibold">{item.watchStatus}</Text>
+              </View>
+            )}
             {item.Genre && (
               <Text className={`text-xs ${isDark ? 'text-slate-500' : 'text-slate-500'}`} numberOfLines={1}>
                 {item.Genre}
@@ -129,18 +153,54 @@ export default function FavoritesScreen() {
     <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
       <Stack.Screen
         options={{
-          title: 'Favorites',
+          title: 'My Library',
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
         }}
       />
 
+      {/* Status Filter */}
+      <View className="px-4 pt-3">
+        <View className="flex-row gap-2 mb-3">
+          {statusOptions.map((status) => (
+            <TouchableOpacity
+              key={status}
+              onPress={() => setStatusFilter(status)}
+              className={`px-3 py-2 rounded-lg ${
+                statusFilter === status
+                  ? status === 'All'
+                    ? isDark
+                      ? 'bg-indigo-600'
+                      : 'bg-indigo-500'
+                    : getStatusColor(status as WatchStatus)
+                  : isDark
+                    ? 'bg-slate-800'
+                    : 'bg-slate-200'
+              }`}>
+              <Text
+                className={`text-xs font-semibold ${
+                  statusFilter === status
+                    ? 'text-white'
+                    : isDark
+                      ? 'text-slate-300'
+                      : 'text-slate-700'
+                }`}>
+                {status}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
       {!loading && favorites.length === 0 && (
         <View className="flex-1 items-center justify-center px-6">
           <Text className={`text-xl font-bold mb-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-            No Favorites Yet
+            {statusFilter === 'All' ? 'No Movies Yet' : `No ${statusFilter} Movies`}
           </Text>
           <Text className={`text-center ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-            Add movies to your favorites to see them here
+            {statusFilter === 'All' 
+              ? 'Add movies to your library to see them here'
+              : `You don't have any movies marked as "${statusFilter}"`
+            }
           </Text>
         </View>
       )}

@@ -13,7 +13,10 @@ import {
   Movie,
   saveStreamingSources,
   getStreamingSources as getStoredStreamingSources,
-  initDatabase
+  initDatabase,
+  WatchStatus,
+  updateWatchStatus,
+  getWatchStatus
 } from '../services/database';
 
 export default function MovieDetailsScreen() {
@@ -26,6 +29,10 @@ export default function MovieDetailsScreen() {
   const [savingFavorite, setSavingFavorite] = useState(false);
   const [streamingSources, setStreamingSources] = useState<StreamingSource[]>([]);
   const [loadingStreaming, setLoadingStreaming] = useState(false);
+  const [watchStatus, setWatchStatus] = useState<WatchStatus | null>(null);
+  const [showStatusMenu, setShowStatusMenu] = useState(false);
+
+  const watchStatusOptions: WatchStatus[] = ['To Watch', 'Watching', 'Completed', 'Dropped'];
 
   useEffect(() => {
     // Initialize database first
@@ -44,6 +51,7 @@ export default function MovieDetailsScreen() {
       loadMovieDetails();
       checkFavoriteStatus();
       loadStreamingAvailability();
+      loadWatchStatus();
     }
   }, [id]);
 
@@ -67,6 +75,15 @@ export default function MovieDetailsScreen() {
       setFavorite(isFav);
     } catch (err) {
       console.error('Error checking favorite status:', err);
+    }
+  };
+
+  const loadWatchStatus = async () => {
+    try {
+      const status = await getWatchStatus(id as string);
+      setWatchStatus(status);
+    } catch (err) {
+      console.error('Error loading watch status:', err);
     }
   };
 
@@ -112,7 +129,8 @@ export default function MovieDetailsScreen() {
       if (favorite) {
         await removeFromFavorites(movie.imdbID);
         setFavorite(false);
-        Alert.alert('Removed', 'Movie removed from favorites');
+        setWatchStatus(null);
+        Alert.alert('Removed', 'Movie removed from library');
       } else {
         const movieData: Movie = {
           imdbID: movie.imdbID,
@@ -125,16 +143,44 @@ export default function MovieDetailsScreen() {
           Runtime: movie.Runtime,
           Director: movie.Director,
           Actors: movie.Actors,
+          watchStatus: 'To Watch',
         };
         await addToFavorites(movieData);
         setFavorite(true);
-        Alert.alert('Added', 'Movie added to favorites');
+        setWatchStatus('To Watch');
+        Alert.alert('Added', 'Movie added to library');
       }
     } catch (err) {
       console.error('Error toggling favorite:', err);
-      Alert.alert('Error', 'Failed to update favorites');
+      Alert.alert('Error', 'Failed to update library');
     } finally {
       setSavingFavorite(false);
+    }
+  };
+
+  const handleStatusChange = async (status: WatchStatus) => {
+    if (!movie) return;
+    
+    try {
+      await updateWatchStatus(movie.imdbID, status);
+      setWatchStatus(status);
+      setShowStatusMenu(false);
+    } catch (err) {
+      console.error('Error updating watch status:', err);
+      Alert.alert('Error', 'Failed to update watch status');
+    }
+  };
+
+  const getStatusColor = (status: WatchStatus) => {
+    switch (status) {
+      case 'To Watch':
+        return isDark ? 'bg-blue-600' : 'bg-blue-500';
+      case 'Watching':
+        return isDark ? 'bg-green-600' : 'bg-green-500';
+      case 'Completed':
+        return isDark ? 'bg-purple-600' : 'bg-purple-500';
+      case 'Dropped':
+        return isDark ? 'bg-red-600' : 'bg-red-500';
     }
   };
 
@@ -281,7 +327,59 @@ export default function MovieDetailsScreen() {
             )}
           </View>
 
-          {/* Add to Favorites Button */}
+          {/* Watch Status Selector - Only show if in library */}
+          {favorite && (
+            <View className="mb-6">
+              <Text className={`text-xl font-bold mb-3 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                Watch Status
+              </Text>
+              
+              {showStatusMenu ? (
+                <View className="gap-2">
+                  {watchStatusOptions.map((status) => (
+                    <TouchableOpacity
+                      key={status}
+                      onPress={() => handleStatusChange(status)}
+                      className={`py-3 px-4 rounded-lg ${
+                        watchStatus === status
+                          ? getStatusColor(status)
+                          : isDark
+                            ? 'bg-slate-800'
+                            : 'bg-slate-100'
+                      }`}>
+                      <Text
+                        className={`font-semibold ${
+                          watchStatus === status
+                            ? 'text-white'
+                            : isDark
+                              ? 'text-slate-300'
+                              : 'text-slate-700'
+                        }`}>
+                        {status}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                  <TouchableOpacity
+                    onPress={() => setShowStatusMenu(false)}
+                    className={`py-2 px-4 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
+                    <Text className={`text-center ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                      Cancel
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => setShowStatusMenu(true)}
+                  className={`py-3 px-4 rounded-lg ${watchStatus ? getStatusColor(watchStatus) : isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
+                  <Text className={`font-semibold ${watchStatus ? 'text-white' : isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                    {watchStatus || 'Set Watch Status'}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+
+          {/* Add to Library Button */}
           <TouchableOpacity
             onPress={handleToggleFavorite}
             disabled={savingFavorite}
@@ -298,7 +396,7 @@ export default function MovieDetailsScreen() {
               <ActivityIndicator color="#fff" />
             ) : (
               <Text className="text-white text-lg font-semibold">
-                {favorite ? '❤️ Remove from Favorites' : '🤍 Add to Favorites'}
+                {favorite ? '❤️ Remove from Library' : '🤍 Add to Library'}
               </Text>
             )}
           </TouchableOpacity>

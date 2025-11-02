@@ -1,6 +1,8 @@
 import * as SQLite from 'expo-sqlite';
 import { StreamingSource } from './watchmode';
 
+export type WatchStatus = 'To Watch' | 'Watching' | 'Completed' | 'Dropped';
+
 export interface Movie {
   imdbID: string;
   Title: string;
@@ -12,6 +14,7 @@ export interface Movie {
   Runtime: string;
   Director: string;
   Actors: string;
+  watchStatus?: WatchStatus;
 }
 
 export interface StoredStreamingSource {
@@ -36,6 +39,7 @@ async function migrateDatabase(database: SQLite.SQLiteDatabase) {
     );
     
     const hasOldSchema = tableInfo.some(col => col.name === 'id');
+    const hasWatchStatus = tableInfo.some(col => col.name === 'watchStatus');
     
     if (hasOldSchema) {
       console.log('Migrating database from old schema to new schema...');
@@ -56,11 +60,19 @@ async function migrateDatabase(database: SQLite.SQLiteDatabase) {
           Runtime TEXT,
           Director TEXT,
           Actors TEXT,
+          watchStatus TEXT DEFAULT 'To Watch',
           added_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
       
       console.log('Database migration completed successfully');
+    } else if (!hasWatchStatus && tableInfo.length > 0) {
+      // Add watchStatus column to existing table
+      console.log('Adding watchStatus column to existing table...');
+      await database.execAsync(`
+        ALTER TABLE favorites ADD COLUMN watchStatus TEXT DEFAULT 'To Watch';
+      `);
+      console.log('watchStatus column added successfully');
     }
   } catch (error) {
     console.error('Migration error:', error);
@@ -89,6 +101,7 @@ export async function initDatabase() {
         Runtime TEXT,
         Director TEXT,
         Actors TEXT,
+        watchStatus TEXT DEFAULT 'To Watch',
         added_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
     `);
@@ -126,8 +139,8 @@ export async function addToFavorites(movie: Movie) {
   const database = await initDatabase();
   
   await database.runAsync(
-    `INSERT OR REPLACE INTO favorites (imdbID, Title, Year, Plot, Poster, Genre, imdbRating, Runtime, Director, Actors)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR REPLACE INTO favorites (imdbID, Title, Year, Plot, Poster, Genre, imdbRating, Runtime, Director, Actors, watchStatus)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       movie.imdbID,
       movie.Title,
@@ -139,6 +152,7 @@ export async function addToFavorites(movie: Movie) {
       movie.Runtime,
       movie.Director,
       movie.Actors,
+      movie.watchStatus || 'To Watch',
     ]
   );
 }
@@ -162,10 +176,41 @@ export async function isFavorite(imdbID: string): Promise<boolean> {
   }
 }
 
-export async function getFavorites(): Promise<Movie[]> {
+export async function getFavorites(statusFilter?: WatchStatus): Promise<Movie[]> {
   const database = await initDatabase();
+  
+  if (statusFilter) {
+    const favorites = await database.getAllAsync<Movie>(
+      'SELECT * FROM favorites WHERE watchStatus = ? ORDER BY added_at DESC',
+      [statusFilter]
+    );
+    return favorites;
+  }
+  
   const favorites = await database.getAllAsync<Movie>('SELECT * FROM favorites ORDER BY added_at DESC');
   return favorites;
+}
+
+export async function updateWatchStatus(imdbID: string, status: WatchStatus): Promise<void> {
+  const database = await initDatabase();
+  await database.runAsync(
+    'UPDATE favorites SET watchStatus = ? WHERE imdbID = ?',
+    [status, imdbID]
+  );
+}
+
+export async function getWatchStatus(imdbID: string): Promise<WatchStatus | null> {
+  try {
+    const database = await initDatabase();
+    const result = await database.getFirstAsync<{ watchStatus: WatchStatus }>(
+      'SELECT watchStatus FROM favorites WHERE imdbID = ?',
+      [imdbID]
+    );
+    return result?.watchStatus || null;
+  } catch (error) {
+    console.error('Error getting watch status:', error);
+    return null;
+  }
 }
 
 // Streaming sources functions
