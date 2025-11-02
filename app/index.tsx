@@ -25,7 +25,12 @@ export default function Home() {
           <Link href={{ pathname: '/details', params: { name: 'Dan' } }} asChild>
             <Button title="Show Details" />
           </Link>
-         
+          <Link href="/movies" asChild>
+            <Button title="Browse Movies" />
+          </Link>
+          <Link href="/favorites" asChild>
+            <Button title="My Favorites" variant="secondary" />
+          </Link>
         </View>
       </Container>
     </View>

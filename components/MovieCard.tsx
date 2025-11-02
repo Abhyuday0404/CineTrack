@@ -1,0 +1,50 @@
+import React from 'react';
+import { TouchableOpacity, Image, Text, View } from 'react-native';
+import { useTheme } from '../context/ThemeContext';
+import { OMDBMovie, getPosterUrl } from '../services/tmdb';
+
+interface MovieCardProps {
+  movie: OMDBMovie;
+  onPress: (movie: OMDBMovie) => void;
+}
+
+export function MovieCard({ movie, onPress }: MovieCardProps) {
+  const { isDark } = useTheme();
+  const posterUrl = getPosterUrl(movie.Poster);
+
+  return (
+    <TouchableOpacity
+      onPress={() => onPress(movie)}
+      className={`mb-4 rounded-xl overflow-hidden ${
+        isDark ? 'bg-slate-800' : 'bg-white'
+      } shadow-md`}
+      activeOpacity={0.7}>
+      {posterUrl ? (
+        <Image
+          source={{ uri: posterUrl }}
+          className="w-full h-64"
+          resizeMode="cover"
+        />
+      ) : (
+        <View className={`w-full h-64 items-center justify-center ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
+          <Text className={isDark ? 'text-slate-400' : 'text-slate-500'}>No Image</Text>
+        </View>
+      )}
+      
+      <View className="p-4">
+        <Text className={`text-lg font-bold mb-1 ${isDark ? 'text-slate-100' : 'text-slate-900'}`} numberOfLines={1}>
+          {movie.Title}
+        </Text>
+        
+        <View className="flex-row items-center justify-between mb-2">
+          <Text className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            {movie.Year}
+          </Text>
+          <Text className={`text-sm font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            {movie.Type}
+          </Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}

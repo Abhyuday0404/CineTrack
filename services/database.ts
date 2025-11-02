@@ -1,0 +1,219 @@
+import * as SQLite from 'expo-sqlite';
+import { StreamingSource } from './watchmode';
+
+export interface Movie {
+  imdbID: string;
+  Title: string;
+  Year: string;
+  Plot: string;
+  Poster: string;
+  Genre: string;
+  imdbRating: string;
+  Runtime: string;
+  Director: string;
+  Actors: string;
+}
+
+export interface StoredStreamingSource {
+  id?: number;
+  imdbID: string;
+  source_id: number;
+  name: string;
+  type: string;
+  region: string;
+  web_url?: string;
+  price?: number;
+  updated_at?: string;
+}
+
+let db: SQLite.SQLiteDatabase | null = null;
+
+async function migrateDatabase(database: SQLite.SQLiteDatabase) {
+  try {
+    // Check if old table exists with 'id' column
+    const tableInfo = await database.getAllAsync<{ name: string }>(
+      "PRAGMA table_info(favorites)"
+    );
+    
+    const hasOldSchema = tableInfo.some(col => col.name === 'id');
+    
+    if (hasOldSchema) {
+      console.log('Migrating database from old schema to new schema...');
+      
+      // Drop the old table
+      await database.execAsync(`DROP TABLE IF EXISTS favorites;`);
+      
+      // Create new table with correct schema
+      await database.execAsync(`
+        CREATE TABLE IF NOT EXISTS favorites (
+          imdbID TEXT PRIMARY KEY,
+          Title TEXT NOT NULL,
+          Year TEXT,
+          Plot TEXT,
+          Poster TEXT,
+          Genre TEXT,
+          imdbRating TEXT,
+          Runtime TEXT,
+          Director TEXT,
+          Actors TEXT,
+          added_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+      
+      console.log('Database migration completed successfully');
+    }
+  } catch (error) {
+    console.error('Migration error:', error);
+  }
+}
+
+export async function initDatabase() {
+  if (db) return db;
+  
+  db = await SQLite.openDatabaseAsync('movies.db');
+  
+  // Check and migrate if needed
+  await migrateDatabase(db);
+  
+  // Create favorites table
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS favorites (
+      imdbID TEXT PRIMARY KEY,
+      Title TEXT NOT NULL,
+      Year TEXT,
+      Plot TEXT,
+      Poster TEXT,
+      Genre TEXT,
+      imdbRating TEXT,
+      Runtime TEXT,
+      Director TEXT,
+      Actors TEXT,
+      added_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+  
+  // Create streaming sources table
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS streaming_sources (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      imdbID TEXT NOT NULL,
+      source_id INTEGER,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL,
+      region TEXT NOT NULL,
+      web_url TEXT,
+      price REAL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (imdbID) REFERENCES favorites(imdbID) ON DELETE CASCADE
+    );
+  `);
+  
+  // Create index for faster queries
+  await db.execAsync(`
+    CREATE INDEX IF NOT EXISTS idx_streaming_imdbID ON streaming_sources(imdbID);
+  `);
+  
+  return db;
+}
+
+export async function addToFavorites(movie: Movie) {
+  const database = await initDatabase();
+  
+  await database.runAsync(
+    `INSERT OR REPLACE INTO favorites (imdbID, Title, Year, Plot, Poster, Genre, imdbRating, Runtime, Director, Actors)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      movie.imdbID,
+      movie.Title,
+      movie.Year,
+      movie.Plot,
+      movie.Poster,
+      movie.Genre,
+      movie.imdbRating,
+      movie.Runtime,
+      movie.Director,
+      movie.Actors,
+    ]
+  );
+}
+
+export async function removeFromFavorites(imdbID: string) {
+  const database = await initDatabase();
+  await database.runAsync('DELETE FROM favorites WHERE imdbID = ?', [imdbID]);
+}
+
+export async function isFavorite(imdbID: string): Promise<boolean> {
+  const database = await initDatabase();
+  const result = await database.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM favorites WHERE imdbID = ?',
+    [imdbID]
+  );
+  return (result?.count ?? 0) > 0;
+}
+
+export async function getFavorites(): Promise<Movie[]> {
+  const database = await initDatabase();
+  const favorites = await database.getAllAsync<Movie>('SELECT * FROM favorites ORDER BY added_at DESC');
+  return favorites;
+}
+
+// Streaming sources functions
+export async function saveStreamingSources(
+  imdbID: string,
+  sources: StreamingSource[]
+): Promise<void> {
+  const database = await initDatabase();
+  
+  // Delete existing sources for this movie
+  await database.runAsync('DELETE FROM streaming_sources WHERE imdbID = ?', [imdbID]);
+  
+  // Insert new sources
+  for (const source of sources) {
+    await database.runAsync(
+      `INSERT INTO streaming_sources (imdbID, source_id, name, type, region, web_url, price)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        imdbID,
+        source.source_id,
+        source.name,
+        source.type,
+        source.region,
+        source.web_url || null,
+        source.price || null,
+      ]
+    );
+  }
+}
+
+export async function getStreamingSources(
+  imdbID: string,
+  region: string = 'IN'
+): Promise<StoredStreamingSource[]> {
+  const database = await initDatabase();
+  const sources = await database.getAllAsync<StoredStreamingSource>(
+    'SELECT * FROM streaming_sources WHERE imdbID = ? AND region = ? ORDER BY type, name',
+    [imdbID, region]
+  );
+  return sources;
+}
+
+export async function clearOldStreamingSources(daysOld: number = 7): Promise<void> {
+  const database = await initDatabase();
+  await database.runAsync(
+    `DELETE FROM streaming_sources WHERE updated_at < datetime('now', '-${daysOld} days')`
+  );
+}
+
+export async function clearStreamingSourcesByRegion(region: string): Promise<void> {
+  const database = await initDatabase();
+  await database.runAsync(
+    'DELETE FROM streaming_sources WHERE region = ?',
+    [region]
+  );
+}
+
+export async function clearAllStreamingSources(): Promise<void> {
+  const database = await initDatabase();
+  await database.runAsync('DELETE FROM streaming_sources');
+  console.log('All streaming sources cleared from database');
+}
