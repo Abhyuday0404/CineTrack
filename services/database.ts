@@ -29,6 +29,18 @@ export interface StoredStreamingSource {
   updated_at?: string;
 }
 
+export interface GenreStat {
+  genre: string;
+  completed_count: number;
+  total_count: number;
+}
+
+export interface GenreSummary {
+  totalGenres: number;
+  totalCompletedMovies: number;
+  totalMoviesInLibrary: number;
+}
+
 let db: SQLite.SQLiteDatabase | null = null;
 let initPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -129,6 +141,15 @@ export async function initDatabase() {
         );
       `);
       
+      // Create genre_stats table
+      await database.execAsync(`
+        CREATE TABLE IF NOT EXISTS genre_stats (
+          genre TEXT PRIMARY KEY,
+          completed_count INTEGER DEFAULT 0,
+          total_count INTEGER DEFAULT 0
+        );
+      `);
+      
       // Create index for faster queries
       await database.execAsync(`
         CREATE INDEX IF NOT EXISTS idx_streaming_imdbID ON streaming_sources(imdbID);
@@ -167,11 +188,26 @@ export async function addToFavorites(movie: Movie) {
       movie.watchStatus || 'To Watch',
     ]
   );
+  
+  // Update genre stats when adding to library
+  await updateGenreStats(movie.Genre);
 }
 
 export async function removeFromFavorites(imdbID: string) {
   const database = await initDatabase();
+  
+  // Get the movie's genre before deleting
+  const movie = await database.getFirstAsync<{ Genre: string; watchStatus: WatchStatus }>(
+    'SELECT Genre, watchStatus FROM favorites WHERE imdbID = ?',
+    [imdbID]
+  );
+  
   await database.runAsync('DELETE FROM favorites WHERE imdbID = ?', [imdbID]);
+  
+  // Update genre stats after removal
+  if (movie) {
+    await updateGenreStats(movie.Genre);
+  }
 }
 
 export async function isFavorite(imdbID: string): Promise<boolean> {
@@ -189,26 +225,43 @@ export async function isFavorite(imdbID: string): Promise<boolean> {
 }
 
 export async function getFavorites(statusFilter?: WatchStatus): Promise<Movie[]> {
-  const database = await initDatabase();
-  
-  if (statusFilter) {
-    const favorites = await database.getAllAsync<Movie>(
-      'SELECT * FROM favorites WHERE watchStatus = ? ORDER BY added_at DESC',
-      [statusFilter]
-    );
+  try {
+    const database = await initDatabase();
+    
+    if (statusFilter) {
+      const favorites = await database.getAllAsync<Movie>(
+        'SELECT * FROM favorites WHERE watchStatus = ? ORDER BY added_at DESC',
+        [statusFilter]
+      );
+      return favorites;
+    }
+    
+    const favorites = await database.getAllAsync<Movie>('SELECT * FROM favorites ORDER BY added_at DESC');
     return favorites;
+  } catch (error) {
+    console.error('Error getting favorites:', error);
+    return [];
   }
-  
-  const favorites = await database.getAllAsync<Movie>('SELECT * FROM favorites ORDER BY added_at DESC');
-  return favorites;
 }
 
 export async function updateWatchStatus(imdbID: string, status: WatchStatus): Promise<void> {
   const database = await initDatabase();
+  
+  // Get current movie info
+  const movie = await database.getFirstAsync<{ Genre: string; watchStatus: WatchStatus }>(
+    'SELECT Genre, watchStatus FROM favorites WHERE imdbID = ?',
+    [imdbID]
+  );
+  
   await database.runAsync(
     'UPDATE favorites SET watchStatus = ? WHERE imdbID = ?',
     [status, imdbID]
   );
+  
+  // Update genre stats if status changed
+  if (movie) {
+    await updateGenreStats(movie.Genre);
+  }
 }
 
 export async function getWatchStatus(imdbID: string): Promise<WatchStatus | null> {
@@ -289,4 +342,118 @@ export async function clearAllStreamingSources(): Promise<void> {
   const database = await initDatabase();
   await database.runAsync('DELETE FROM streaming_sources');
   console.log('All streaming sources cleared from database');
+}
+
+// Genre statistics functions
+async function updateGenreStats(genreString: string): Promise<void> {
+  try {
+    if (!genreString) return;
+    
+    const database = await initDatabase();
+    
+    // Split genres by comma (e.g., "Action, Drama, Thriller")
+    const genres = genreString.split(',').map(g => g.trim()).filter(g => g);
+    
+    for (const genre of genres) {
+      // Count total movies with this genre
+      const totalResult = await database.getFirstAsync<{ count: number }>(
+        `SELECT COUNT(*) as count FROM favorites WHERE Genre LIKE ?`,
+        [`%${genre}%`]
+      );
+      const totalCount = totalResult?.count || 0;
+      
+      // Count completed movies with this genre
+      const completedResult = await database.getFirstAsync<{ count: number }>(
+        `SELECT COUNT(*) as count FROM favorites WHERE Genre LIKE ? AND watchStatus = 'Completed'`,
+        [`%${genre}%`]
+      );
+      const completedCount = completedResult?.count || 0;
+      
+      // Update or insert genre stats
+      await database.runAsync(
+        `INSERT OR REPLACE INTO genre_stats (genre, completed_count, total_count)
+         VALUES (?, ?, ?)`,
+        [genre, completedCount, totalCount]
+      );
+    }
+  } catch (error) {
+    console.error('Error updating genre stats:', error);
+  }
+}
+
+export async function getGenreStats(): Promise<GenreStat[]> {
+  try {
+    const database = await initDatabase();
+    
+    // Get all stats, ordered by completed count descending
+    const stats = await database.getAllAsync<GenreStat>(
+      'SELECT * FROM genre_stats WHERE total_count > 0 ORDER BY completed_count DESC, genre ASC'
+    );
+    
+    return stats;
+  } catch (error) {
+    console.error('Error getting genre stats:', error);
+    return [];
+  }
+}
+
+export async function rebuildGenreStats(): Promise<void> {
+  try {
+    const database = await initDatabase();
+    
+    // Clear existing stats
+    await database.runAsync('DELETE FROM genre_stats');
+    
+    // Get all movies
+    const movies = await database.getAllAsync<Movie>('SELECT * FROM favorites');
+    
+    // Update stats for each movie's genres
+    for (const movie of movies) {
+      if (movie.Genre) {
+        await updateGenreStats(movie.Genre);
+      }
+    }
+    
+    console.log('Genre statistics rebuilt successfully');
+  } catch (error) {
+    console.error('Error rebuilding genre stats:', error);
+  }
+}
+
+export async function getGenreSummary(): Promise<GenreSummary> {
+  try {
+    const database = await initDatabase();
+    
+    // Get total unique movies in library
+    const totalMoviesResult = await database.getFirstAsync<{ count: number }>(
+      'SELECT COUNT(DISTINCT imdbID) as count FROM favorites'
+    );
+    const totalMoviesInLibrary = totalMoviesResult?.count || 0;
+    
+    // Get total unique completed movies (count each movie only once)
+    const completedMoviesResult = await database.getFirstAsync<{ count: number }>(
+      'SELECT COUNT(DISTINCT imdbID) as count FROM favorites WHERE watchStatus = ?',
+      ['Completed']
+    );
+    const totalCompletedMovies = completedMoviesResult?.count || 0;
+    
+    // Get total genres tracked
+    const genresResult = await database.getFirstAsync<{ count: number }>(
+      'SELECT COUNT(*) as count FROM genre_stats WHERE total_count > 0'
+    );
+    const totalGenres = genresResult?.count || 0;
+    
+    return {
+      totalGenres,
+      totalCompletedMovies,
+      totalMoviesInLibrary,
+    };
+  } catch (error) {
+    console.error('Error getting genre summary:', error);
+    return {
+      totalGenres: 0,
+      totalCompletedMovies: 0,
+      totalMoviesInLibrary: 0,
+    };
+  }
 }

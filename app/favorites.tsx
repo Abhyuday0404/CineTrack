@@ -155,6 +155,26 @@ export default function FavoritesScreen() {
 
       {/* Status Filter */}
       <View className="px-4 pt-3">
+        {/* Genre Stats Button */}
+        <TouchableOpacity
+          onPress={() => router.push('/genre-stats')}
+          className={`mb-3 p-3 rounded-lg flex-row items-center justify-between ${
+            isDark ? 'bg-indigo-900/30 border border-indigo-700' : 'bg-indigo-50 border border-indigo-200'
+          }`}>
+          <View className="flex-row items-center">
+            <Text className="text-2xl mr-2">📊</Text>
+            <View>
+              <Text className={`text-sm font-semibold ${isDark ? 'text-indigo-300' : 'text-indigo-900'}`}>
+                Genre Statistics
+              </Text>
+              <Text className={`text-xs ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
+                See what genres you watch the most
+              </Text>
+            </View>
+          </View>
+          <Text className={isDark ? 'text-indigo-400' : 'text-indigo-600'}>›</Text>
+        </TouchableOpacity>
+
         <View className="flex-row gap-2 mb-3">
           {statusOptions.map((status) => (
             <TouchableOpacity

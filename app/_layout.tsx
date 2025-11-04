@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { View, ActivityIndicator } from 'react-native';
 import { ThemeProvider } from '../context/ThemeContext';
-import { initDatabase } from '../services/database';
+import { initDatabase, rebuildGenreStats } from '../services/database';
 
 export default function Layout() {
   const [dbReady, setDbReady] = useState(false);
@@ -13,7 +13,18 @@ export default function Layout() {
     // Initialize database before rendering any screens
     const setup = async () => {
       try {
-        await initDatabase();
+        const db = await initDatabase();
+        console.log('Database ready:', !!db);
+        
+        // Add a small delay to ensure database is fully ready
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        // Rebuild genre stats on app start to ensure they're up to date
+        // This happens in the background and won't block the UI
+        rebuildGenreStats().catch(err => 
+          console.error('Error rebuilding genre stats:', err)
+        );
+        
         setDbReady(true);
       } catch (error) {
         console.error('Failed to initialize database:', error);
