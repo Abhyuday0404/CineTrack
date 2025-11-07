@@ -138,61 +138,83 @@ export default function FavoritesScreen() {
   };
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+            backgroundColor: isDark ? '#0f172a' : '#ffffff',
           },
           headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
+            fontSize: 20,
           },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
+          headerShadowVisible: false,
         }}
       />
 
-      {/* Status Filter */}
-      <View className="px-4 pt-3">
+      {/* Header Section */}
+      <View className="px-5 pt-6 pb-3">
+        <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          My Library
+        </Text>
+        <Text className={`text-base ${isDark ? 'text-purple-400' : 'text-purple-600'} font-medium mb-5`}>
+          Your movie collection
+        </Text>
+
         {/* Genre Stats Button */}
         <TouchableOpacity
           onPress={() => router.push('/genre-stats')}
-          className={`mb-3 p-3 rounded-lg flex-row items-center justify-between ${
-            isDark ? 'bg-indigo-900/30 border border-indigo-700' : 'bg-indigo-50 border border-indigo-200'
-          }`}>
-          <View className="flex-row items-center">
-            <Text className="text-2xl mr-2">📊</Text>
-            <View>
-              <Text className={`text-sm font-semibold ${isDark ? 'text-indigo-300' : 'text-indigo-900'}`}>
-                Genre Statistics
-              </Text>
-              <Text className={`text-xs ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
-                See what genres you watch the most
-              </Text>
-            </View>
+          className={`mb-5 p-5 rounded-3xl flex-row items-center justify-between ${
+            isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+          }`}
+          style={{
+            shadowColor: '#6366f1',
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.3,
+            shadowRadius: 12,
+            elevation: 8,
+          }}
+          activeOpacity={0.85}>
+          <View className="flex-1">
+            <Text className="text-white text-lg font-extrabold mb-1">
+              Genre Statistics
+            </Text>
+            <Text className="text-indigo-200 text-sm">
+              View your watching trends
+            </Text>
           </View>
-          <Text className={isDark ? 'text-indigo-400' : 'text-indigo-600'}>›</Text>
+          <Text className="text-white text-2xl font-bold">›</Text>
         </TouchableOpacity>
 
-        <View className="flex-row gap-2 mb-3">
+        {/* Status Filter Pills */}
+        <View className="flex-row flex-wrap gap-2 mb-4">
           {statusOptions.map((status) => (
             <TouchableOpacity
               key={status}
               onPress={() => setStatusFilter(status)}
-              className={`px-3 py-2 rounded-lg ${
+              className={`px-4 py-3 rounded-2xl ${
                 statusFilter === status
                   ? status === 'All'
                     ? isDark
                       ? 'bg-indigo-600'
-                      : 'bg-indigo-500'
+                      : 'bg-indigo-600'
                     : getStatusColor(status as WatchStatus)
                   : isDark
                     ? 'bg-slate-800'
-                    : 'bg-slate-200'
-              }`}>
+                    : 'bg-white'
+              }`}
+              style={statusFilter === status ? {
+                shadowColor: status === 'All' ? '#6366f1' : '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 6,
+                elevation: 4,
+              } : {}}>
               <Text
-                className={`text-xs font-semibold ${
+                className={`text-sm font-bold ${
                   statusFilter === status
                     ? 'text-white'
                     : isDark
@@ -208,12 +230,13 @@ export default function FavoritesScreen() {
 
       {!loading && favorites.length === 0 && (
         <View className="flex-1 items-center justify-center px-6">
-          <Text className={`text-xl font-bold mb-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+          <Text className="text-6xl mb-5">💜</Text>
+          <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
             {statusFilter === 'All' ? 'No Movies Yet' : `No ${statusFilter} Movies`}
           </Text>
-          <Text className={`text-center ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <Text className={`text-center text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
             {statusFilter === 'All' 
-              ? 'Add movies to your library to see them here'
+              ? 'Start building your collection by adding movies from search'
               : `You don't have any movies marked as "${statusFilter}"`
             }
           </Text>
@@ -224,7 +247,7 @@ export default function FavoritesScreen() {
         data={favorites}
         keyExtractor={(item) => item.imdbID}
         renderItem={renderMovie}
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
         showsVerticalScrollIndicator={false}
       />
     </View>

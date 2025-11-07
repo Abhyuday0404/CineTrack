@@ -2,7 +2,7 @@ import '../global.css';
 
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, Text } from 'react-native';
 import { ThemeProvider } from '../context/ThemeContext';
 import { initDatabase, rebuildGenreStats } from '../services/database';
 
@@ -38,7 +38,9 @@ export default function Layout() {
   if (!dbReady) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0f172a' }}>
+        <Text style={{ fontSize: 48, marginBottom: 20 }}>🎬</Text>
         <ActivityIndicator size="large" color="#818cf8" />
+        <Text style={{ color: '#94a3b8', marginTop: 16, fontSize: 16 }}>Loading MovieTracker...</Text>
       </View>
     );
   }

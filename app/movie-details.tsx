@@ -174,18 +174,22 @@ export default function MovieDetailsScreen() {
 
   if (loading) {
     return (
-      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
         <Stack.Screen options={{ title: 'Loading...' }} />
         <ActivityIndicator size="large" color={isDark ? '#818cf8' : '#6366f1'} />
+        <Text className={`mt-3 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          Loading details...
+        </Text>
       </View>
     );
   }
 
   if (error || !movie) {
     return (
-      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
         <Stack.Screen options={{ title: 'Error' }} />
-        <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>{error || 'Movie not found'}</Text>
+        <Text className="text-5xl mb-4">😔</Text>
+        <Text className={`text-lg font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{error || 'Movie not found'}</Text>
       </View>
     );
   }
@@ -193,83 +197,103 @@ export default function MovieDetailsScreen() {
   const posterUrl = getPosterUrl(movie.Poster);
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+            backgroundColor: isDark ? '#0f172a' : '#ffffff',
           },
           headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
+            fontSize: 20,
           },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
+          headerShadowVisible: false,
         }}
       />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Poster and Title Section */}
-        <View className="items-center p-6">
+        <View className="items-center px-6 pt-6 pb-4">
           {posterUrl ? (
             <Image
               source={{ uri: posterUrl }}
-              className="w-64 h-96 rounded-lg mb-4"
+              className="w-72 h-[28rem] rounded-3xl mb-5"
               resizeMode="cover"
+              style={{
+                shadowColor: isDark ? '#000' : '#0f172a',
+                shadowOffset: { width: 0, height: 12 },
+                shadowOpacity: isDark ? 0.6 : 0.25,
+                shadowRadius: 20,
+              }}
             />
           ) : (
-            <View className={`w-64 h-96 rounded-lg mb-4 items-center justify-center ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
-              <Text className={isDark ? 'text-slate-400' : 'text-slate-500'}>No Poster</Text>
+            <View className={`w-72 h-[28rem] rounded-3xl mb-5 items-center justify-center ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
+              <Text className="text-5xl mb-2">🎬</Text>
+              <Text className={`text-sm ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>No Poster</Text>
             </View>
           )}
 
-          <Text className={`text-2xl font-bold text-center mb-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+          <Text className={`text-3xl font-extrabold text-center mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
             {movie.Title}
           </Text>
           
-          <View className="flex-row items-center mb-4">
-            <Text className="text-yellow-500 mr-2 text-xl">⭐</Text>
-            <Text className={`text-xl font-bold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
-              {movie.imdbRating}
-            </Text>
-            <Text className={`text-sm ml-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              / 10
-            </Text>
+          <View className="flex-row items-center mb-5">
+            <View className={`px-5 py-3 rounded-2xl ${isDark ? 'bg-amber-600/20' : 'bg-amber-100'}`}>
+              <View className="flex-row items-center">
+                <Text className="text-amber-500 mr-2 text-2xl">⭐</Text>
+                <Text className={`text-2xl font-extrabold ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
+                  {movie.imdbRating}
+                </Text>
+                <Text className={`text-base ml-1 ${isDark ? 'text-amber-500' : 'text-amber-600'}`}>
+                  / 10
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
 
         <View className="px-6">
           {/* Movie Info */}
-          <View className={`mb-6 p-4 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-            <View className="flex-row justify-between mb-2">
-              <Text className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+          <View className={`mb-6 p-5 rounded-3xl ${isDark ? 'bg-slate-800/80' : 'bg-white'}`}
+            style={{
+              shadowColor: isDark ? '#000' : '#0f172a',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: isDark ? 0.4 : 0.1,
+              shadowRadius: 12,
+              elevation: 6,
+            }}>
+            <View className="flex-row justify-between mb-3">
+              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                 Year:
               </Text>
-              <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
+              <Text className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 {movie.Year}
               </Text>
             </View>
-            <View className="flex-row justify-between mb-2">
-              <Text className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <View className="flex-row justify-between mb-3">
+              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                 Runtime:
               </Text>
-              <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
+              <Text className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 {movie.Runtime}
               </Text>
             </View>
-            <View className="flex-row justify-between mb-2">
-              <Text className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+            <View className="flex-row justify-between mb-3">
+              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                 Rated:
               </Text>
-              <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
+              <Text className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 {movie.Rated}
               </Text>
             </View>
             <View className="flex-row justify-between">
-              <Text className={`font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                 Genre:
               </Text>
-              <Text className={`flex-1 text-right ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <Text className={`flex-1 text-right font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 {movie.Genre}
               </Text>
             </View>
@@ -277,34 +301,52 @@ export default function MovieDetailsScreen() {
 
           {/* Plot */}
           <View className="mb-6">
-            <Text className={`text-xl font-bold mb-3 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+            <Text className={`text-2xl font-extrabold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Plot
             </Text>
-            <Text className={`text-base leading-6 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-              {movie.Plot}
-            </Text>
+            <View className={`p-5 rounded-3xl ${isDark ? 'bg-slate-800/80' : 'bg-white'}`}
+              style={{
+                shadowColor: isDark ? '#000' : '#0f172a',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: isDark ? 0.4 : 0.1,
+                shadowRadius: 12,
+                elevation: 6,
+              }}>
+              <Text className={`text-base leading-7 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                {movie.Plot}
+              </Text>
+            </View>
           </View>
 
           {/* Cast & Crew */}
           <View className="mb-6">
-            <Text className={`text-xl font-bold mb-3 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+            <Text className={`text-2xl font-extrabold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Cast & Crew
             </Text>
-            <View className="mb-2">
-              <Text className={`font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                Director:
-              </Text>
-              <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
-                {movie.Director}
-              </Text>
-            </View>
-            <View>
-              <Text className={`font-semibold mb-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-                Actors:
-              </Text>
-              <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
-                {movie.Actors}
-              </Text>
+            <View className={`p-5 rounded-3xl ${isDark ? 'bg-slate-800/80' : 'bg-white'}`}
+              style={{
+                shadowColor: isDark ? '#000' : '#0f172a',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: isDark ? 0.4 : 0.1,
+                shadowRadius: 12,
+                elevation: 6,
+              }}>
+              <View className="mb-4">
+                <Text className={`font-bold text-base mb-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  Director:
+                </Text>
+                <Text className={`text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {movie.Director}
+                </Text>
+              </View>
+              <View>
+                <Text className={`font-bold text-base mb-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  Actors:
+                </Text>
+                <Text className={`text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  {movie.Actors}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -378,20 +420,27 @@ export default function MovieDetailsScreen() {
           <TouchableOpacity
             onPress={handleToggleFavorite}
             disabled={savingFavorite}
-            className={`py-4 rounded-xl items-center justify-center mb-6 ${
+            className={`py-5 rounded-3xl items-center justify-center mb-6 ${
               favorite
                 ? isDark
                   ? 'bg-red-600'
-                  : 'bg-red-500'
+                  : 'bg-red-600'
                 : isDark
                   ? 'bg-indigo-600'
-                  : 'bg-indigo-500'
-            } ${savingFavorite ? 'opacity-50' : ''}`}>
+                  : 'bg-indigo-600'
+            } ${savingFavorite ? 'opacity-50' : ''}`}
+            style={{
+              shadowColor: favorite ? '#dc2626' : '#6366f1',
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.4,
+              shadowRadius: 12,
+              elevation: 8,
+            }}>
             {savingFavorite ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text className="text-white text-lg font-semibold">
-                {favorite ? '❤️ Remove from Library' : '🤍 Add to Library'}
+              <Text className="text-white text-lg font-extrabold">
+                {favorite ? '❤️ Remove from Library' : '💜 Add to Library'}
               </Text>
             )}
           </TouchableOpacity>

@@ -12,7 +12,7 @@ export const Button = forwardRef<View, ButtonProps>(
     const { isDark } = useTheme();
 
     const getButtonStyles = () => {
-      const baseStyles = 'items-center rounded-[28px] shadow-md p-4';
+      const baseStyles = 'items-center rounded-3xl p-5';
       
       switch (variant) {
         case 'secondary':
@@ -21,7 +21,7 @@ export const Button = forwardRef<View, ButtonProps>(
           return `${baseStyles} ${isDark ? 'border-slate-600 bg-transparent' : 'border-slate-300 bg-transparent'} border-2`;
         case 'primary':
         default:
-          return `${baseStyles} ${isDark ? 'bg-indigo-600' : 'bg-indigo-500'}`;
+          return `${baseStyles} ${isDark ? 'bg-indigo-600' : 'bg-indigo-600'}`;
       }
     };
 
@@ -37,12 +37,27 @@ export const Button = forwardRef<View, ButtonProps>(
       }
     };
 
+    const getShadowStyle = () => {
+      if (variant === 'primary') {
+        return {
+          shadowColor: '#6366f1',
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.35,
+          shadowRadius: 12,
+          elevation: 8,
+        };
+      }
+      return {};
+    };
+
     return (
       <TouchableOpacity
         ref={ref}
         {...touchableProps}
-        className={`${getButtonStyles()} ${touchableProps.className || ''}`}>
-        <Text className={`${getTextStyles()} text-lg font-semibold text-center`}>{title}</Text>
+        style={getShadowStyle()}
+        className={`${getButtonStyles()} ${touchableProps.className || ''}`}
+        activeOpacity={0.85}>
+        <Text className={`${getTextStyles()} text-lg font-extrabold text-center`}>{title}</Text>
       </TouchableOpacity>
     );
   }

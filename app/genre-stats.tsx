@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { getGenreStats, rebuildGenreStats, GenreStat, getGenreSummary, GenreSummary } from '../services/database';
-import Svg, { Circle, Text as SvgText, G } from 'react-native-svg';
+import Svg, { Circle, Text as SvgText, G, Path } from 'react-native-svg';
 
 export default function GenreStatsScreen() {
   const { isDark } = useTheme();
@@ -15,7 +15,7 @@ export default function GenreStatsScreen() {
 
   const chartColors = [
     '#6366f1', // Indigo
-    '#8b5cf6', // Purple
+    '#8b5cf6', // Purple  
     '#ec4899', // Pink
     '#f59e0b', // Amber
     '#10b981', // Emerald
@@ -24,6 +24,8 @@ export default function GenreStatsScreen() {
     '#84cc16', // Lime
     '#14b8a6', // Teal
     '#a855f7', // Violet
+    '#ef4444', // Red
+    '#3b82f6', // Blue
   ];
 
   useEffect(() => {
@@ -67,135 +69,164 @@ export default function GenreStatsScreen() {
     if (stats.length === 0) return null;
 
     const screenWidth = Dimensions.get('window').width;
-    const chartSize = Math.min(screenWidth - 80, 280);
+    const chartSize = Math.min(screenWidth - 80, 300);
     const radius = chartSize / 2;
     const centerX = radius;
     const centerY = radius;
-    const strokeWidth = 50;
+    const pieRadius = radius * 0.75; // Radius for the pie slices
 
     // Calculate total for percentages
     const total = stats.reduce((sum, stat) => sum + stat.completed_count, 0);
     if (total === 0) return null;
 
-    let currentAngle = -90; // Start from top
+    let currentAngle = -90; // Start from top (12 o'clock position)
+
+    // Helper function to convert polar to cartesian coordinates
+    const polarToCartesian = (angle: number, r: number) => {
+      const angleInRadians = (angle * Math.PI) / 180;
+      return {
+        x: centerX + r * Math.cos(angleInRadians),
+        y: centerY + r * Math.sin(angleInRadians),
+      };
+    };
+
+    // Create path for each slice
+    const createSlicePath = (startAngle: number, endAngle: number) => {
+      const start = polarToCartesian(startAngle, pieRadius);
+      const end = polarToCartesian(endAngle, pieRadius);
+      const largeArcFlag = endAngle - startAngle > 180 ? 1 : 0;
+
+      return [
+        `M ${centerX} ${centerY}`, // Move to center
+        `L ${start.x} ${start.y}`, // Line to start point
+        `A ${pieRadius} ${pieRadius} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`, // Arc to end point
+        'Z', // Close path back to center
+      ].join(' ');
+    };
 
     return (
-      <View className="items-center mb-6">
-        <Svg width={chartSize} height={chartSize}>
-          <G>
-            {stats.slice(0, 10).map((stat, index) => {
-              const percentage = (stat.completed_count / total) * 100;
-              const angle = (percentage / 100) * 360;
-              const color = chartColors[index % chartColors.length];
+      <View className="items-center mb-8">
+        <View 
+          className={`p-6 rounded-3xl ${isDark ? 'bg-slate-800/50' : 'bg-white'}`}
+          style={{
+            shadowColor: isDark ? '#000' : '#0f172a',
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: isDark ? 0.4 : 0.1,
+            shadowRadius: 16,
+            elevation: 8,
+          }}>
+          <Svg width={chartSize} height={chartSize}>
+            <G>
+              {stats.slice(0, 12).map((stat, index) => {
+                const percentage = (stat.completed_count / total) * 100;
+                const angle = (percentage / 100) * 360;
+                const color = chartColors[index % chartColors.length];
 
-              // Calculate arc
-              const startAngle = (currentAngle * Math.PI) / 180;
-              const endAngle = ((currentAngle + angle) * Math.PI) / 180;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + angle;
+                const path = createSlicePath(startAngle, endAngle);
 
-              const startX = centerX + (radius - strokeWidth / 2) * Math.cos(startAngle);
-              const startY = centerY + (radius - strokeWidth / 2) * Math.sin(startAngle);
+                currentAngle += angle;
 
-              const endX = centerX + (radius - strokeWidth / 2) * Math.cos(endAngle);
-              const endY = centerY + (radius - strokeWidth / 2) * Math.sin(endAngle);
-
-              const largeArcFlag = angle > 180 ? 1 : 0;
-
-              const pathData = [
-                `M ${startX} ${startY}`,
-                `A ${radius - strokeWidth / 2} ${radius - strokeWidth / 2} 0 ${largeArcFlag} 1 ${endX} ${endY}`,
-              ].join(' ');
-
-              currentAngle += angle;
-
-              return (
-                <Circle
-                  key={stat.genre}
-                  cx={centerX}
-                  cy={centerY}
-                  r={radius - strokeWidth / 2}
-                  stroke={color}
-                  strokeWidth={strokeWidth}
-                  fill="none"
-                  strokeDasharray={`${(angle / 360) * 2 * Math.PI * (radius - strokeWidth / 2)} ${
-                    2 * Math.PI * (radius - strokeWidth / 2)
-                  }`}
-                  strokeDashoffset={
-                    -((currentAngle - angle - 90) / 360) * 2 * Math.PI * (radius - strokeWidth / 2)
-                  }
-                  rotation={0}
-                  origin={`${centerX}, ${centerY}`}
-                />
-              );
-            })}
-          </G>
-          {/* Center text */}
-          <SvgText
-            x={centerX}
-            y={centerY - 10}
-            fontSize="32"
-            fontWeight="bold"
-            fill={isDark ? '#f1f5f9' : '#0f172a'}
-            textAnchor="middle"
-          >
-            {summary?.totalCompletedMovies || 0}
-          </SvgText>
-          <SvgText
-            x={centerX}
-            y={centerY + 15}
-            fontSize="14"
-            fill={isDark ? '#94a3b8' : '#64748b'}
-            textAnchor="middle"
-          >
-            Movies
-          </SvgText>
-        </Svg>
+                return (
+                  <Path
+                    key={stat.genre}
+                    d={path}
+                    fill={color}
+                    opacity={0.95}
+                  />
+                );
+              })}
+            </G>
+            
+            {/* Center circle for donut effect */}
+            <Circle
+              cx={centerX}
+              cy={centerY}
+              r={pieRadius * 0.5}
+              fill={isDark ? '#1e293b' : '#ffffff'}
+            />
+            
+            {/* Center text */}
+            <SvgText
+              x={centerX}
+              y={centerY - 10}
+              fontSize="36"
+              fontWeight="bold"
+              fill={isDark ? '#f1f5f9' : '#0f172a'}
+              textAnchor="middle"
+            >
+              {summary?.totalCompletedMovies || 0}
+            </SvgText>
+            <SvgText
+              x={centerX}
+              y={centerY + 20}
+              fontSize="16"
+              fontWeight="600"
+              fill={isDark ? '#94a3b8' : '#64748b'}
+              textAnchor="middle"
+            >
+              Movies
+            </SvgText>
+          </Svg>
+        </View>
       </View>
     );
   };
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+            backgroundColor: isDark ? '#0f172a' : '#ffffff',
           },
           headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
+            fontSize: 20,
           },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
+          headerShadowVisible: false,
         }}
       />
 
-      <ScrollView className="flex-1 p-4">
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View className="mb-6">
-          <Text className={`text-2xl font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            Genre Statistics
+        <View className="px-6 pt-6 pb-4">
+          <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            Statistics
           </Text>
-          <Text className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-            Visual breakdown of your completed movies by genre
+          <Text className={`text-base ${isDark ? 'text-pink-400' : 'text-pink-600'} font-medium`}>
+            Your watching patterns visualized
           </Text>
         </View>
 
         {/* Rebuild Button */}
-        <TouchableOpacity
-          onPress={handleRebuild}
-          disabled={rebuilding}
-          className={`mb-6 p-3 rounded-lg ${
-            rebuilding ? 'bg-slate-400' : 'bg-indigo-600'
-          }`}
-        >
-          <Text className="text-white text-center font-semibold">
-            {rebuilding ? 'Rebuilding Stats...' : '🔄 Rebuild Statistics'}
-          </Text>
-        </TouchableOpacity>
+        <View className="px-6 mb-5">
+          <TouchableOpacity
+            onPress={handleRebuild}
+            disabled={rebuilding}
+            className={`p-4 rounded-2xl ${
+              rebuilding ? 'bg-slate-500' : isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+            }`}
+            style={!rebuilding ? {
+              shadowColor: '#6366f1',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 6,
+            } : {}}>
+            <Text className="text-white text-center font-bold text-base">
+              {rebuilding ? '⏳ Rebuilding Stats...' : '🔄 Rebuild Statistics'}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
         {/* Loading State */}
         {loading && (
-          <View className="items-center py-8">
+          <View className="items-center py-12">
             <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
               Loading statistics...
             </Text>
@@ -204,12 +235,13 @@ export default function GenreStatsScreen() {
 
         {/* No Data State */}
         {!loading && stats.length === 0 && (
-          <View className="items-center py-8">
-            <Text className={`text-lg mb-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              No genre statistics yet
+          <View className="items-center py-12">
+            <Text className="text-6xl mb-4">📊</Text>
+            <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              No Statistics Yet
             </Text>
-            <Text className={`text-sm ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
-              Add movies to your library and mark them as completed
+            <Text className={`text-center text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              Add movies to your library and mark them as completed to see your genre statistics
             </Text>
           </View>
         )}
@@ -219,119 +251,136 @@ export default function GenreStatsScreen() {
 
         {/* Genre Legend */}
         {!loading && stats.length > 0 && (
-          <View className="space-y-2 mb-6">
-            {stats.slice(0, 10).map((stat, index) => {
-              const total = stats.reduce((sum, s) => sum + s.completed_count, 0);
-              const percentage = Math.round((stat.completed_count / total) * 100);
-              const color = chartColors[index % chartColors.length];
+          <View className="px-6">
+            <Text className={`text-2xl font-extrabold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+              Genre Breakdown
+            </Text>
+            <View className="space-y-3 mb-6">
+              {stats.slice(0, 12).map((stat, index) => {
+                const total = stats.reduce((sum, s) => sum + s.completed_count, 0);
+                const percentage = Math.round((stat.completed_count / total) * 100);
+                const color = chartColors[index % chartColors.length];
 
-              return (
-                <View
-                  key={stat.genre}
-                  className={`flex-row items-center p-3 rounded-lg ${
-                    isDark ? 'bg-slate-800' : 'bg-slate-100'
-                  }`}
-                >
-                  {/* Color indicator */}
+                return (
                   <View
-                    className="w-4 h-4 rounded-full mr-3"
-                    style={{ backgroundColor: color }}
-                  />
-                  
-                  {/* Genre name */}
-                  <Text
-                    className={`flex-1 font-semibold ${
-                      isDark ? 'text-white' : 'text-slate-900'
+                    key={stat.genre}
+                    className={`flex-row items-center p-4 rounded-2xl ${
+                      isDark ? 'bg-slate-800/80' : 'bg-white'
                     }`}
+                    style={{
+                      shadowColor: isDark ? '#000' : '#0f172a',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: isDark ? 0.3 : 0.08,
+                      shadowRadius: 8,
+                      elevation: 3,
+                    }}
                   >
-                    {stat.genre}
-                  </Text>
-                  
-                  {/* Count and percentage */}
-                  <View className="items-end">
+                    {/* Color indicator */}
+                    <View
+                      className="w-5 h-5 rounded-full mr-4"
+                      style={{ backgroundColor: color }}
+                    />
+                    
+                    {/* Genre name */}
                     <Text
-                      className={`text-lg font-bold ${
-                        isDark ? 'text-slate-100' : 'text-slate-900'
+                      className={`flex-1 font-bold text-base ${
+                        isDark ? 'text-white' : 'text-slate-900'
                       }`}
                     >
-                      {stat.completed_count}
+                      {stat.genre}
                     </Text>
-                    <Text
-                      className={`text-xs ${
-                        isDark ? 'text-slate-400' : 'text-slate-600'
-                      }`}
-                    >
-                      {percentage}%
-                    </Text>
+                    
+                    {/* Count and percentage */}
+                    <View className="items-end">
+                      <Text
+                        className={`text-xl font-extrabold ${
+                          isDark ? 'text-white' : 'text-slate-900'
+                        }`}
+                      >
+                        {stat.completed_count}
+                      </Text>
+                      <Text
+                        className={`text-sm font-semibold ${
+                          isDark ? 'text-slate-400' : 'text-slate-600'
+                        }`}
+                      >
+                        {percentage}%
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              );
-            })}
-            {stats.length > 10 && (
-              <Text className={`text-center text-sm mt-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                + {stats.length - 10} more genres
-              </Text>
-            )}
+                );
+              })}
+              {stats.length > 12 && (
+                <Text className={`text-center text-base font-semibold mt-3 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  + {stats.length - 12} more genres
+                </Text>
+              )}
+            </View>
           </View>
         )}
 
         {/* Summary Card */}
         {!loading && stats.length > 0 && summary && (
-          <View
-            className={`mt-6 p-4 rounded-lg ${
-              isDark ? 'bg-gradient-to-br from-indigo-900/40 to-purple-900/40 border border-indigo-800' : 'bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200'
-            }`}
-          >
-            <Text
-              className={`text-lg font-bold mb-3 ${
-                isDark ? 'text-white' : 'text-indigo-900'
+          <View className="px-6">
+            <View
+              className={`p-6 rounded-3xl ${
+                isDark ? 'bg-indigo-600' : 'bg-indigo-600'
               }`}
+              style={{
+                shadowColor: '#6366f1',
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.35,
+                shadowRadius: 16,
+                elevation: 10,
+              }}
             >
-              📊 Your Viewing Statistics
-            </Text>
-            
-            <View className="space-y-2">
-              <View className="flex-row justify-between">
-                <Text className={`text-sm ${isDark ? 'text-indigo-200' : 'text-indigo-800'}`}>
-                  Total genres tracked:
-                </Text>
-                <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-indigo-900'}`}>
-                  {summary.totalGenres}
-                </Text>
-              </View>
+              <Text className="text-white text-2xl font-extrabold mb-5">
+                Your Statistics
+              </Text>
               
-              <View className="flex-row justify-between">
-                <Text className={`text-sm ${isDark ? 'text-indigo-200' : 'text-indigo-800'}`}>
-                  Unique completed movies:
-                </Text>
-                <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-indigo-900'}`}>
-                  {summary.totalCompletedMovies}
-                </Text>
-              </View>
-              
-              <View className="flex-row justify-between">
-                <Text className={`text-sm ${isDark ? 'text-indigo-200' : 'text-indigo-800'}`}>
-                  Movies in library:
-                </Text>
-                <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-indigo-900'}`}>
-                  {summary.totalMoviesInLibrary}
-                </Text>
-              </View>
-              
-              {getTopGenre() && (
-                <View className="flex-row justify-between mt-2 pt-2 border-t border-indigo-700/30">
-                  <Text className={`text-sm ${isDark ? 'text-indigo-200' : 'text-indigo-800'}`}>
-                    Most watched genre:
+              <View className="space-y-4">
+                <View className="flex-row justify-between items-center">
+                  <Text className="text-indigo-100 text-base font-medium">
+                    Total genres tracked
                   </Text>
-                  <Text className={`text-sm font-bold ${isDark ? 'text-yellow-400' : 'text-indigo-900'}`}>
-                    {getTopGenre()!.genre} ({getTopGenre()!.completed_count})
+                  <Text className="text-white text-xl font-extrabold">
+                    {summary.totalGenres}
                   </Text>
                 </View>
-              )}
+                
+                <View className="flex-row justify-between items-center">
+                  <Text className="text-indigo-100 text-base font-medium">
+                    Completed movies
+                  </Text>
+                  <Text className="text-white text-xl font-extrabold">
+                    {summary.totalCompletedMovies}
+                  </Text>
+                </View>
+                
+                <View className="flex-row justify-between items-center">
+                  <Text className="text-indigo-100 text-base font-medium">
+                    Total in library
+                  </Text>
+                  <Text className="text-white text-xl font-extrabold">
+                    {summary.totalMoviesInLibrary}
+                  </Text>
+                </View>
+                
+                {getTopGenre() && (
+                  <View className="flex-row justify-between items-center pt-4 mt-2 border-t border-indigo-400/30">
+                    <Text className="text-indigo-100 text-base font-medium">
+                      Top genre
+                    </Text>
+                    <Text className="text-yellow-300 text-xl font-extrabold">
+                      {getTopGenre()!.genre} ({getTopGenre()!.completed_count})
+                    </Text>
+                  </View>
+                )}
+              </View>
             </View>
             
-            <Text className={`text-xs mt-3 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              💡 Movies with multiple genres count toward each genre separately
+            <Text className="text-indigo-100/70 text-sm mt-4 text-center">
+              💡 Movies with multiple genres count toward each genre
             </Text>
           </View>
         )}

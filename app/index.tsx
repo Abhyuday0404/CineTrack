@@ -63,18 +63,20 @@ export default function Home() {
   };
 
   return (
-    <View className={`flex flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
+    <View className={`flex flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
       <Stack.Screen 
         options={{ 
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#1e293b' : '#ffffff',
+            backgroundColor: isDark ? '#0f172a' : '#ffffff',
           },
           headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
+            fontSize: 20,
           },
-          headerRight: () => <ThemeToggle variant="icon" className="mr-2" />
+          headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
+          headerShadowVisible: false,
         }} 
       />
       
@@ -82,35 +84,38 @@ export default function Home() {
         data={trendingMovies}
         keyExtractor={(item) => item.imdbID}
         ListHeaderComponent={() => (
-          <View className="px-4 pt-4 pb-2">
-            <Text className={`text-2xl font-bold mb-2 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
-              Trending Now
-            </Text>
-            <Text className={`text-sm mb-4 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Popular movies and series
-            </Text>
+          <View className="px-5 pt-6 pb-3">
+            {/* Hero Section */}
+            <View className="mb-6">
+              <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                Discover
+              </Text>
+              <Text className={`text-base ${isDark ? 'text-indigo-400' : 'text-indigo-600'} font-medium`}>
+                Trending movies and series
+              </Text>
+            </View>
             
             {loading && (
-              <View className="py-8 items-center">
+              <View className="py-12 items-center">
                 <ActivityIndicator size="large" color={isDark ? '#818cf8' : '#6366f1'} />
-                <Text className={`mt-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                  Loading trending content...
+                <Text className={`mt-3 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  Loading content...
                 </Text>
               </View>
             )}
           </View>
         )}
         renderItem={({ item }) => (
-          <View className="px-4">
+          <View className="px-5 mb-1">
             <MovieCard movie={item} onPress={handleMoviePress} />
           </View>
         )}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 110 }}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           !loading ? (
-            <View className="items-center justify-center py-8">
-              <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
+            <View className="items-center justify-center py-12">
+              <Text className={`text-lg ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
                 No movies available
               </Text>
             </View>
@@ -118,35 +123,65 @@ export default function Home() {
         }
       />
 
-      {/* Bottom Action Buttons */}
+      {/* Bottom Navigation Bar */}
       <View 
-        className={`absolute bottom-0 left-0 right-0 px-4 py-3 ${
-          isDark ? 'bg-slate-900' : 'bg-white'
+        className={`absolute bottom-0 left-0 right-0 px-6 pt-4 pb-6 ${
+          isDark ? 'bg-slate-900/95' : 'bg-white/95'
         }`}
         style={{
           shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 8,
-          elevation: 10,
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.15,
+          shadowRadius: 12,
+          elevation: 15,
         }}>
         <View className="flex-row gap-3">
           <TouchableOpacity
             onPress={() => router.push('/movies')}
-            className={`flex-1 py-4 rounded-xl items-center justify-center ${
-              isDark ? 'bg-indigo-600' : 'bg-indigo-500'
+            className={`flex-1 py-4 rounded-2xl items-center justify-center ${
+              isDark ? 'bg-indigo-600' : 'bg-indigo-600'
             }`}
-            activeOpacity={0.7}>
-            <Text className="text-white text-base font-semibold">Browse</Text>
+            style={{
+              shadowColor: isDark ? '#6366f1' : '#4f46e5',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 6,
+            }}
+            activeOpacity={0.8}>
+            <Text className="text-white text-base font-bold">Browse</Text>
           </TouchableOpacity>
           
           <TouchableOpacity
             onPress={() => router.push('/favorites')}
-            className={`flex-1 py-4 rounded-xl items-center justify-center ${
-              isDark ? 'bg-purple-600' : 'bg-purple-500'
+            className={`flex-1 py-4 rounded-2xl items-center justify-center ${
+              isDark ? 'bg-indigo-600' : 'bg-indigo-600'
             }`}
-            activeOpacity={0.7}>
-            <Text className="text-white text-base font-semibold">My Library</Text>
+            style={{
+              shadowColor: isDark ? '#6366f1' : '#4f46e5',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 6,
+            }}
+            activeOpacity={0.8}>
+            <Text className="text-white text-base font-bold">Library</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/genre-stats')}
+            className={`flex-1 py-4 rounded-2xl items-center justify-center ${
+              isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+            }`}
+            style={{
+              shadowColor: isDark ? '#6366f1' : '#4f46e5',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 6,
+            }}
+            activeOpacity={0.8}>
+            <Text className="text-white text-base font-bold">Stats</Text>
           </TouchableOpacity>
         </View>
       </View>
