@@ -1,6 +1,6 @@
 /**
  * Color palette for the application
- * Organized by theme (light/dark)
+ * Avatar-inspired blue theme
  */
 
 export const Colors = {
@@ -51,50 +51,52 @@ export const Colors = {
     textTertiary: '#94a3b8',
   },
   dark: {
-    // Primary colors
-    primary: '#818cf8', // indigo-400
-    primaryForeground: '#1e1b4b', // indigo-950
+    // Primary colors - Avatar blue theme
+    primary: '#4dd0e1', // cyan-400
+    primaryForeground: '#ffffff',
     
     // Secondary colors
-    secondary: '#1e293b', // slate-800
-    secondaryForeground: '#f1f5f9',
+    secondary: '#0d3356', // deep blue
+    secondaryForeground: '#ffffff',
     
-    // Background colors
-    background: '#0f172a', // slate-900
-    foreground: '#f1f5f9', // slate-100
+    // Background colors - Deep ocean blue gradient
+    background: '#0a2540', // Deep blue
+    backgroundGradient: '#1a4d7a', // Ocean blue
+    foreground: '#ffffff',
     
-    // Card colors
-    card: '#1e293b', // slate-800
-    cardForeground: '#f1f5f9',
+    // Card colors - Translucent blue cards
+    card: '#0d3356', // Deep blue with opacity
+    cardForeground: '#ffffff',
+    cardLight: '#164a73', // Lighter blue for hover/active
     
     // Border colors
-    border: '#334155', // slate-700
+    border: '#1a4d7a', // Ocean blue
     
     // Input colors
-    input: '#334155',
+    input: '#0d3356',
     
     // Muted colors
-    muted: '#1e293b', // slate-800
-    mutedForeground: '#94a3b8', // slate-400
+    muted: '#0d3356',
+    mutedForeground: '#b0d4e8', // Light cyan
     
-    // Accent colors
-    accent: '#1e293b', // slate-800
-    accentForeground: '#f1f5f9',
+    // Accent colors - Bright cyan accents
+    accent: '#26c6da', // cyan-500
+    accentForeground: '#ffffff',
     
     // Destructive colors
     destructive: '#f87171', // red-400
-    destructiveForeground: '#7f1d1d', // red-950
+    destructiveForeground: '#ffffff',
     
     // Status colors
     success: '#4ade80', // green-400
     warning: '#fbbf24', // amber-400
     error: '#f87171', // red-400
-    info: '#60a5fa', // blue-400
+    info: '#4dd0e1', // cyan-400
     
-    // Text colors
-    text: '#f1f5f9',
-    textSecondary: '#94a3b8',
-    textTertiary: '#64748b',
+    // Text colors - All white/light for dark theme
+    text: '#ffffff',
+    textSecondary: '#b0d4e8', // Light cyan
+    textTertiary: '#7fb3d1', // Medium cyan
   },
 } as const;
 

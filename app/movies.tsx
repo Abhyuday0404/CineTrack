@@ -48,17 +48,18 @@ export default function MoviesScreen() {
   };
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+            backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
-          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTintColor: isDark ? '#ffffff' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
             fontSize: 20,
+            color: isDark ? '#ffffff' : '#0f172a',
           },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
           headerShadowVisible: false,
@@ -68,11 +69,13 @@ export default function MoviesScreen() {
       <View className="px-5 pt-6">
         {/* Hero Title */}
         <View className="mb-5">
-          <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+          <Text className={`text-5xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}
+            style={{ letterSpacing: 1 }}>
             Search
           </Text>
-          <Text className={`text-base ${isDark ? 'text-indigo-400' : 'text-indigo-600'} font-medium`}>
-            Find your favorite movies & series
+          <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-indigo-600'} font-medium`}
+            style={{ letterSpacing: 0.5 }}>
+            Find your favorites
           </Text>
         </View>
 
@@ -85,16 +88,16 @@ export default function MoviesScreen() {
               className={`px-5 py-3 rounded-2xl ${
                 searchType === type
                   ? isDark
-                    ? 'bg-indigo-600'
+                    ? 'bg-[#26c6da]'
                     : 'bg-indigo-600'
                   : isDark
-                    ? 'bg-slate-800'
+                    ? 'bg-[#0d3356]'
                     : 'bg-white'
               }`}
               style={searchType === type ? {
-                shadowColor: '#6366f1',
+                shadowColor: isDark ? '#4dd0e1' : '#6366f1',
                 shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.3,
+                shadowOpacity: 0.4,
                 shadowRadius: 8,
                 elevation: 6,
               } : {}}>
@@ -103,7 +106,7 @@ export default function MoviesScreen() {
                   searchType === type
                     ? 'text-white'
                     : isDark
-                      ? 'text-slate-300'
+                      ? 'text-[#b0d4e8]'
                       : 'text-slate-700'
                 }`}>
                 {type === 'all' ? 'All' : type === 'movie' ? 'Movies' : 'Series'}
@@ -116,7 +119,7 @@ export default function MoviesScreen() {
         <View className="flex-row gap-3 mb-5">
           <TextInput
             className={`flex-1 px-5 py-4 rounded-2xl text-base ${
-              isDark ? 'bg-slate-800 text-white' : 'bg-white text-slate-900'
+              isDark ? 'bg-[#0d3356] text-white' : 'bg-white text-slate-900'
             }`}
             style={{
               shadowColor: isDark ? '#000' : '#0f172a',
@@ -126,7 +129,7 @@ export default function MoviesScreen() {
               elevation: 3,
             }}
             placeholder={`Search ${searchType === 'all' ? 'movies & series' : searchType === 'movie' ? 'movies' : 'series'}...`}
-            placeholderTextColor={isDark ? '#94a3b8' : '#94a3b8'}
+            placeholderTextColor={isDark ? '#7fb3d1' : '#94a3b8'}
             value={searchQuery}
             onChangeText={setSearchQuery}
             onSubmitEditing={handleSearch}
@@ -135,12 +138,12 @@ export default function MoviesScreen() {
           <TouchableOpacity
             onPress={handleSearch}
             className={`px-7 py-4 rounded-2xl items-center justify-center ${
-              isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+              isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
             }`}
             style={{
-              shadowColor: '#6366f1',
+              shadowColor: isDark ? '#4dd0e1' : '#6366f1',
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
+              shadowOpacity: 0.4,
               shadowRadius: 8,
               elevation: 6,
             }}>
@@ -154,7 +157,7 @@ export default function MoviesScreen() {
             setMovies([]);
             setError(null);
           }} className="mb-3">
-            <Text className={`font-semibold ${isDark ? 'text-indigo-400' : 'text-indigo-600'}`}>
+            <Text className={`font-semibold ${isDark ? 'text-[#4dd0e1]' : 'text-indigo-600'}`}>
               ← Clear Results
             </Text>
           </TouchableOpacity>
@@ -163,8 +166,8 @@ export default function MoviesScreen() {
 
       {loading && (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={isDark ? '#818cf8' : '#6366f1'} />
-          <Text className={`mt-3 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <ActivityIndicator size="large" color={isDark ? '#4dd0e1' : '#6366f1'} />
+          <Text className={`mt-3 text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
             Searching...
           </Text>
         </View>
@@ -173,10 +176,10 @@ export default function MoviesScreen() {
       {error && (
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-5xl mb-4">🎬</Text>
-          <Text className={`text-lg font-bold mb-2 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+          <Text className={`text-lg font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-700'}`}>
             Oops!
           </Text>
-          <Text className={`text-center ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <Text className={`text-center ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
             {error}
           </Text>
         </View>
@@ -188,7 +191,7 @@ export default function MoviesScreen() {
           <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
             Ready to Search
           </Text>
-          <Text className={`text-center text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <Text className={`text-center text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
             Enter a movie or series name above to discover amazing content
           </Text>
         </View>

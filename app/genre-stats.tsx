@@ -14,18 +14,22 @@ export default function GenreStatsScreen() {
   const [rebuilding, setRebuilding] = useState(false);
 
   const chartColors = [
-    '#6366f1', // Indigo
-    '#8b5cf6', // Purple  
-    '#ec4899', // Pink
-    '#f59e0b', // Amber
-    '#10b981', // Emerald
-    '#06b6d4', // Cyan
-    '#f97316', // Orange
-    '#84cc16', // Lime
-    '#14b8a6', // Teal
-    '#a855f7', // Violet
-    '#ef4444', // Red
-    '#3b82f6', // Blue
+    '#4dd0e1', // Bright Cyan
+    '#ff6b9d', // Pink
+    '#ffa726', // Orange
+    '#66bb6a', // Green
+    '#ab47bc', // Purple
+    '#ffee58', // Yellow
+    '#26c6da', // Cyan-500
+    '#ef5350', // Red
+    '#42a5f5', // Blue
+    '#9ccc65', // Light Green
+    '#ec407a', // Deep Pink
+    '#ffa000', // Amber
+    '#7e57c2', // Deep Purple
+    '#26a69a', // Teal
+    '#8d6e63', // Brown
+    '#78909c', // Blue Grey
   ];
 
   useEffect(() => {
@@ -107,11 +111,11 @@ export default function GenreStatsScreen() {
     return (
       <View className="items-center mb-8">
         <View 
-          className={`p-6 rounded-3xl ${isDark ? 'bg-slate-800/50' : 'bg-white'}`}
+          className={`p-6 rounded-3xl ${isDark ? 'bg-[#0d3356]' : 'bg-white'}`}
           style={{
-            shadowColor: isDark ? '#000' : '#0f172a',
+            shadowColor: isDark ? '#4dd0e1' : '#0f172a',
             shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: isDark ? 0.4 : 0.1,
+            shadowOpacity: isDark ? 0.5 : 0.1,
             shadowRadius: 16,
             elevation: 8,
           }}>
@@ -144,7 +148,7 @@ export default function GenreStatsScreen() {
               cx={centerX}
               cy={centerY}
               r={pieRadius * 0.5}
-              fill={isDark ? '#1e293b' : '#ffffff'}
+              fill={isDark ? '#0a2540' : '#ffffff'}
             />
             
             {/* Center text */}
@@ -153,7 +157,7 @@ export default function GenreStatsScreen() {
               y={centerY - 10}
               fontSize="36"
               fontWeight="bold"
-              fill={isDark ? '#f1f5f9' : '#0f172a'}
+              fill={isDark ? '#ffffff' : '#0f172a'}
               textAnchor="middle"
             >
               {summary?.totalCompletedMovies || 0}
@@ -163,7 +167,7 @@ export default function GenreStatsScreen() {
               y={centerY + 20}
               fontSize="16"
               fontWeight="600"
-              fill={isDark ? '#94a3b8' : '#64748b'}
+              fill={isDark ? '#b0d4e8' : '#64748b'}
               textAnchor="middle"
             >
               Movies
@@ -175,14 +179,14 @@ export default function GenreStatsScreen() {
   };
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+            backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
-          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTintColor: isDark ? '#ffffff' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
             fontSize: 20,
@@ -198,7 +202,7 @@ export default function GenreStatsScreen() {
           <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
             Statistics
           </Text>
-          <Text className={`text-base ${isDark ? 'text-pink-400' : 'text-pink-600'} font-medium`}>
+          <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-pink-600'} font-medium`}>
             Your watching patterns visualized
           </Text>
         </View>
@@ -209,12 +213,12 @@ export default function GenreStatsScreen() {
             onPress={handleRebuild}
             disabled={rebuilding}
             className={`p-4 rounded-2xl ${
-              rebuilding ? 'bg-slate-500' : isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+              rebuilding ? 'bg-slate-500' : isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
             }`}
             style={!rebuilding ? {
-              shadowColor: '#6366f1',
+              shadowColor: isDark ? '#4dd0e1' : '#6366f1',
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
+              shadowOpacity: 0.5,
               shadowRadius: 8,
               elevation: 6,
             } : {}}>
@@ -227,7 +231,7 @@ export default function GenreStatsScreen() {
         {/* Loading State */}
         {loading && (
           <View className="items-center py-12">
-            <Text className={isDark ? 'text-slate-400' : 'text-slate-600'}>
+            <Text className={isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}>
               Loading statistics...
             </Text>
           </View>
@@ -240,7 +244,7 @@ export default function GenreStatsScreen() {
             <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               No Statistics Yet
             </Text>
-            <Text className={`text-center text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+            <Text className={`text-center text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
               Add movies to your library and mark them as completed to see your genre statistics
             </Text>
           </View>
@@ -264,13 +268,13 @@ export default function GenreStatsScreen() {
                 return (
                   <View
                     key={stat.genre}
-                    className={`flex-row items-center p-4 rounded-2xl ${
-                      isDark ? 'bg-slate-800/80' : 'bg-white'
+                    className={`flex-row items-center p-4 rounded-2xl mb-3 ${
+                      isDark ? 'bg-[#0d3356]' : 'bg-white'
                     }`}
                     style={{
-                      shadowColor: isDark ? '#000' : '#0f172a',
+                      shadowColor: isDark ? '#4dd0e1' : '#0f172a',
                       shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: isDark ? 0.3 : 0.08,
+                      shadowOpacity: isDark ? 0.5 : 0.08,
                       shadowRadius: 8,
                       elevation: 3,
                     }}
@@ -301,7 +305,7 @@ export default function GenreStatsScreen() {
                       </Text>
                       <Text
                         className={`text-sm font-semibold ${
-                          isDark ? 'text-slate-400' : 'text-slate-600'
+                          isDark ? 'text-[#b0d4e8]' : 'text-slate-600'
                         }`}
                       >
                         {percentage}%
@@ -311,7 +315,7 @@ export default function GenreStatsScreen() {
                 );
               })}
               {stats.length > 12 && (
-                <Text className={`text-center text-base font-semibold mt-3 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <Text className={`text-center text-base font-semibold mt-3 ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                   + {stats.length - 12} more genres
                 </Text>
               )}
@@ -324,10 +328,10 @@ export default function GenreStatsScreen() {
           <View className="px-6">
             <View
               className={`p-6 rounded-3xl ${
-                isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+                isDark ? 'bg-[#0d3356]' : 'bg-indigo-600'
               }`}
               style={{
-                shadowColor: '#6366f1',
+                shadowColor: isDark ? '#4dd0e1' : '#6366f1',
                 shadowOffset: { width: 0, height: 8 },
                 shadowOpacity: 0.35,
                 shadowRadius: 16,
@@ -340,7 +344,7 @@ export default function GenreStatsScreen() {
               
               <View className="space-y-4">
                 <View className="flex-row justify-between items-center">
-                  <Text className="text-indigo-100 text-base font-medium">
+                  <Text className="text-[#b0d4e8] text-base font-medium">
                     Total genres tracked
                   </Text>
                   <Text className="text-white text-xl font-extrabold">
@@ -349,7 +353,7 @@ export default function GenreStatsScreen() {
                 </View>
                 
                 <View className="flex-row justify-between items-center">
-                  <Text className="text-indigo-100 text-base font-medium">
+                  <Text className="text-[#b0d4e8] text-base font-medium">
                     Completed movies
                   </Text>
                   <Text className="text-white text-xl font-extrabold">
@@ -358,7 +362,7 @@ export default function GenreStatsScreen() {
                 </View>
                 
                 <View className="flex-row justify-between items-center">
-                  <Text className="text-indigo-100 text-base font-medium">
+                  <Text className="text-[#b0d4e8] text-base font-medium">
                     Total in library
                   </Text>
                   <Text className="text-white text-xl font-extrabold">
@@ -367,11 +371,11 @@ export default function GenreStatsScreen() {
                 </View>
                 
                 {getTopGenre() && (
-                  <View className="flex-row justify-between items-center pt-4 mt-2 border-t border-indigo-400/30">
-                    <Text className="text-indigo-100 text-base font-medium">
+                  <View className="flex-row justify-between items-center pt-4 mt-2 border-t border-[#4dd0e1]/30">
+                    <Text className="text-[#b0d4e8] text-base font-medium">
                       Top genre
                     </Text>
-                    <Text className="text-yellow-300 text-xl font-extrabold">
+                    <Text className="text-[#4dd0e1] text-xl font-extrabold">
                       {getTopGenre()!.genre} ({getTopGenre()!.completed_count})
                     </Text>
                   </View>
@@ -379,7 +383,7 @@ export default function GenreStatsScreen() {
               </View>
             </View>
             
-            <Text className="text-indigo-100/70 text-sm mt-4 text-center">
+            <Text className="text-[#b0d4e8]/70 text-sm mt-4 text-center">
               💡 Movies with multiple genres count toward each genre
             </Text>
           </View>

@@ -27,7 +27,7 @@ export function ThemeToggle({ variant = 'button', className = '' }: ThemeToggleP
       <TouchableOpacity
         onPress={toggleTheme}
         className={`w-12 h-12 items-center justify-center rounded-full ${
-          isDark ? 'bg-slate-800' : 'bg-slate-100'
+          isDark ? 'bg-[#0d3356]' : 'bg-slate-100'
         } ${className}`}
         accessibilityLabel={`Switch theme. Current: ${getThemeLabel()}`}
         accessibilityRole="button">
@@ -41,7 +41,7 @@ export function ThemeToggle({ variant = 'button', className = '' }: ThemeToggleP
       <TouchableOpacity
         onPress={toggleTheme}
         className={`px-3 py-2 rounded-lg ${
-          isDark ? 'bg-slate-800' : 'bg-slate-100'
+          isDark ? 'bg-[#0d3356]' : 'bg-slate-100'
         } ${className}`}
         accessibilityLabel={`Switch theme. Current: ${getThemeLabel()}`}
         accessibilityRole="button">
@@ -55,12 +55,12 @@ export function ThemeToggle({ variant = 'button', className = '' }: ThemeToggleP
     <TouchableOpacity
       onPress={toggleTheme}
       className={`flex-row items-center justify-center px-4 py-3 rounded-lg ${
-        isDark ? 'bg-slate-800' : 'bg-slate-100'
+        isDark ? 'bg-[#0d3356]' : 'bg-slate-100'
       } ${className}`}
       accessibilityLabel={`Switch theme. Current: ${getThemeLabel()}`}
       accessibilityRole="button">
       <Text className="text-2xl mr-2">{getThemeIcon()}</Text>
-      <Text className={`text-base font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+      <Text className={`text-base font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>
         {getThemeLabel()}
       </Text>
     </TouchableOpacity>
@@ -79,7 +79,7 @@ export function SimpleThemeToggle({ className = '' }: { className?: string }) {
     <TouchableOpacity
       onPress={toggleTheme}
       className={`w-14 h-8 rounded-full p-1 ${
-        isDark ? 'bg-indigo-600' : 'bg-slate-300'
+        isDark ? 'bg-[#26c6da]' : 'bg-slate-300'
       } ${className}`}
       accessibilityLabel={`Toggle theme. Current: ${theme}`}
       accessibilityRole="switch"
@@ -111,10 +111,10 @@ export function ThemeSelector({ className = '' }: { className?: string }) {
           className={`flex-1 items-center justify-center px-4 py-3 rounded-lg ${
             theme === option.value
               ? isDark
-                ? 'bg-indigo-600'
+                ? 'bg-[#26c6da]'
                 : 'bg-indigo-500'
               : isDark
-                ? 'bg-slate-800'
+                ? 'bg-[#0d3356]'
                 : 'bg-slate-100'
           }`}
           accessibilityLabel={`${option.label} theme`}
@@ -126,7 +126,7 @@ export function ThemeSelector({ className = '' }: { className?: string }) {
               theme === option.value
                 ? 'text-white'
                 : isDark
-                  ? 'text-slate-300'
+                  ? 'text-[#b0d4e8]'
                   : 'text-slate-700'
             }`}>
             {option.label}

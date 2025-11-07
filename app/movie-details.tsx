@@ -174,10 +174,10 @@ export default function MovieDetailsScreen() {
 
   if (loading) {
     return (
-      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
         <Stack.Screen options={{ title: 'Loading...' }} />
-        <ActivityIndicator size="large" color={isDark ? '#818cf8' : '#6366f1'} />
-        <Text className={`mt-3 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+        <ActivityIndicator size="large" color={isDark ? '#4dd0e1' : '#6366f1'} />
+        <Text className={`mt-3 text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
           Loading details...
         </Text>
       </View>
@@ -186,10 +186,10 @@ export default function MovieDetailsScreen() {
 
   if (error || !movie) {
     return (
-      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
         <Stack.Screen options={{ title: 'Error' }} />
         <Text className="text-5xl mb-4">😔</Text>
-        <Text className={`text-lg font-bold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>{error || 'Movie not found'}</Text>
+        <Text className={`text-lg font-bold ${isDark ? 'text-white' : 'text-slate-700'}`}>{error || 'Movie not found'}</Text>
       </View>
     );
   }
@@ -197,17 +197,18 @@ export default function MovieDetailsScreen() {
   const posterUrl = getPosterUrl(movie.Poster);
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+            backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
-          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTintColor: isDark ? '#ffffff' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
             fontSize: 20,
+            color: isDark ? '#ffffff' : '#0f172a',
           },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
           headerShadowVisible: false,
@@ -230,9 +231,9 @@ export default function MovieDetailsScreen() {
               }}
             />
           ) : (
-            <View className={`w-72 h-[28rem] rounded-3xl mb-5 items-center justify-center ${isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
+            <View className={`w-72 h-[28rem] rounded-3xl mb-5 items-center justify-center ${isDark ? 'bg-[#0d3356]' : 'bg-slate-200'}`}>
               <Text className="text-5xl mb-2">🎬</Text>
-              <Text className={`text-sm ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>No Poster</Text>
+              <Text className={`text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-400'}`}>No Poster</Text>
             </View>
           )}
 
@@ -241,13 +242,13 @@ export default function MovieDetailsScreen() {
           </Text>
           
           <View className="flex-row items-center mb-5">
-            <View className={`px-5 py-3 rounded-2xl ${isDark ? 'bg-amber-600/20' : 'bg-amber-100'}`}>
+            <View className={`px-5 py-3 rounded-2xl ${isDark ? 'bg-[#26c6da]/30' : 'bg-amber-100'}`}>
               <View className="flex-row items-center">
                 <Text className="text-amber-500 mr-2 text-2xl">⭐</Text>
-                <Text className={`text-2xl font-extrabold ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
+                <Text className={`text-2xl font-extrabold ${isDark ? 'text-white' : 'text-amber-700'}`}>
                   {movie.imdbRating}
                 </Text>
-                <Text className={`text-base ml-1 ${isDark ? 'text-amber-500' : 'text-amber-600'}`}>
+                <Text className={`text-base ml-1 ${isDark ? 'text-white' : 'text-amber-600'}`}>
                   / 10
                 </Text>
               </View>
@@ -257,16 +258,16 @@ export default function MovieDetailsScreen() {
 
         <View className="px-6">
           {/* Movie Info */}
-          <View className={`mb-6 p-5 rounded-3xl ${isDark ? 'bg-slate-800/80' : 'bg-white'}`}
+          <View className={`mb-6 p-5 rounded-3xl ${isDark ? 'bg-[#0d3356]' : 'bg-white'}`}
             style={{
               shadowColor: isDark ? '#000' : '#0f172a',
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: isDark ? 0.4 : 0.1,
+              shadowOpacity: isDark ? 0.5 : 0.1,
               shadowRadius: 12,
               elevation: 6,
             }}>
             <View className="flex-row justify-between mb-3">
-              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <Text className={`font-bold text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                 Year:
               </Text>
               <Text className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -274,7 +275,7 @@ export default function MovieDetailsScreen() {
               </Text>
             </View>
             <View className="flex-row justify-between mb-3">
-              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <Text className={`font-bold text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                 Runtime:
               </Text>
               <Text className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -282,7 +283,7 @@ export default function MovieDetailsScreen() {
               </Text>
             </View>
             <View className="flex-row justify-between mb-3">
-              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <Text className={`font-bold text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                 Rated:
               </Text>
               <Text className={`font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -290,7 +291,7 @@ export default function MovieDetailsScreen() {
               </Text>
             </View>
             <View className="flex-row justify-between">
-              <Text className={`font-bold text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+              <Text className={`font-bold text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                 Genre:
               </Text>
               <Text className={`flex-1 text-right font-semibold text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -304,7 +305,7 @@ export default function MovieDetailsScreen() {
             <Text className={`text-2xl font-extrabold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Plot
             </Text>
-            <View className={`p-5 rounded-3xl ${isDark ? 'bg-slate-800/80' : 'bg-white'}`}
+            <View className={`p-5 rounded-3xl ${isDark ? 'bg-[#0d3356]' : 'bg-white'}`}
               style={{
                 shadowColor: isDark ? '#000' : '#0f172a',
                 shadowOffset: { width: 0, height: 4 },
@@ -323,16 +324,16 @@ export default function MovieDetailsScreen() {
             <Text className={`text-2xl font-extrabold mb-4 ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Cast & Crew
             </Text>
-            <View className={`p-5 rounded-3xl ${isDark ? 'bg-slate-800/80' : 'bg-white'}`}
+            <View className={`p-5 rounded-3xl ${isDark ? 'bg-[#0d3356]' : 'bg-white'}`}
               style={{
                 shadowColor: isDark ? '#000' : '#0f172a',
                 shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: isDark ? 0.4 : 0.1,
+                shadowOpacity: isDark ? 0.5 : 0.1,
                 shadowRadius: 12,
                 elevation: 6,
               }}>
               <View className="mb-4">
-                <Text className={`font-bold text-base mb-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <Text className={`font-bold text-base mb-2 ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                   Director:
                 </Text>
                 <Text className={`text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -340,7 +341,7 @@ export default function MovieDetailsScreen() {
                 </Text>
               </View>
               <View>
-                <Text className={`font-bold text-base mb-2 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <Text className={`font-bold text-base mb-2 ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                   Actors:
                 </Text>
                 <Text className={`text-base ${isDark ? 'text-white' : 'text-slate-900'}`}>
@@ -354,8 +355,8 @@ export default function MovieDetailsScreen() {
           <View className="mb-6">
             {loadingStreaming ? (
               <View className="items-center py-6">
-                <ActivityIndicator size="small" color={isDark ? '#818cf8' : '#6366f1'} />
-                <Text className={`mt-2 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <ActivityIndicator size="small" color={isDark ? '#4dd0e1' : '#6366f1'} />
+                <Text className={`mt-2 text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                   Loading streaming availability...
                 </Text>
               </View>
@@ -367,7 +368,7 @@ export default function MovieDetailsScreen() {
           {/* Watch Status Selector - Only show if in library */}
           {favorite && (
             <View className="mb-6">
-              <Text className={`text-xl font-bold mb-3 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+              <Text className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
                 Watch Status
               </Text>
               
@@ -381,7 +382,7 @@ export default function MovieDetailsScreen() {
                         watchStatus === status
                           ? getStatusColor(status)
                           : isDark
-                            ? 'bg-slate-800'
+                            ? 'bg-[#0d3356]'
                             : 'bg-slate-100'
                       }`}>
                       <Text
@@ -389,7 +390,7 @@ export default function MovieDetailsScreen() {
                           watchStatus === status
                             ? 'text-white'
                             : isDark
-                              ? 'text-slate-300'
+                              ? 'text-[#b0d4e8]'
                               : 'text-slate-700'
                         }`}>
                         {status}
@@ -398,8 +399,8 @@ export default function MovieDetailsScreen() {
                   ))}
                   <TouchableOpacity
                     onPress={() => setShowStatusMenu(false)}
-                    className={`py-2 px-4 rounded-lg ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
-                    <Text className={`text-center ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                    className={`py-2 px-4 rounded-lg ${isDark ? 'bg-[#164a73]' : 'bg-slate-200'}`}>
+                    <Text className={`text-center ${isDark ? 'text-white' : 'text-slate-600'}`}>
                       Cancel
                     </Text>
                   </TouchableOpacity>
@@ -407,8 +408,8 @@ export default function MovieDetailsScreen() {
               ) : (
                 <TouchableOpacity
                   onPress={() => setShowStatusMenu(true)}
-                  className={`py-3 px-4 rounded-lg ${watchStatus ? getStatusColor(watchStatus) : isDark ? 'bg-slate-800' : 'bg-slate-200'}`}>
-                  <Text className={`font-semibold ${watchStatus ? 'text-white' : isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+                  className={`py-3 px-4 rounded-lg ${watchStatus ? getStatusColor(watchStatus) : isDark ? 'bg-[#0d3356]' : 'bg-slate-200'}`}>
+                  <Text className={`font-semibold ${watchStatus ? 'text-white' : isDark ? 'text-[#b0d4e8]' : 'text-slate-700'}`}>
                     {watchStatus || 'Set Watch Status'}
                   </Text>
                 </TouchableOpacity>
@@ -426,13 +427,13 @@ export default function MovieDetailsScreen() {
                   ? 'bg-red-600'
                   : 'bg-red-600'
                 : isDark
-                  ? 'bg-indigo-600'
+                  ? 'bg-[#26c6da]'
                   : 'bg-indigo-600'
             } ${savingFavorite ? 'opacity-50' : ''}`}
             style={{
-              shadowColor: favorite ? '#dc2626' : '#6366f1',
+              shadowColor: favorite ? '#dc2626' : (isDark ? '#4dd0e1' : '#6366f1'),
               shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.4,
+              shadowOpacity: 0.5,
               shadowRadius: 12,
               elevation: 8,
             }}>

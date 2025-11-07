@@ -138,17 +138,18 @@ export default function FavoritesScreen() {
   };
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+            backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
-          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTintColor: isDark ? '#ffffff' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
             fontSize: 20,
+            color: isDark ? '#ffffff' : '#0f172a',
           },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
           headerShadowVisible: false,
@@ -157,23 +158,25 @@ export default function FavoritesScreen() {
 
       {/* Header Section */}
       <View className="px-5 pt-6 pb-3">
-        <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-          My Library
+        <Text className={`text-5xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}
+          style={{ letterSpacing: 1 }}>
+          Library
         </Text>
-        <Text className={`text-base ${isDark ? 'text-purple-400' : 'text-purple-600'} font-medium mb-5`}>
-          Your movie collection
+        <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-purple-600'} font-medium mb-5`}
+          style={{ letterSpacing: 0.5 }}>
+          Your collection
         </Text>
 
         {/* Genre Stats Button */}
         <TouchableOpacity
           onPress={() => router.push('/genre-stats')}
           className={`mb-5 p-5 rounded-3xl flex-row items-center justify-between ${
-            isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+            isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
           }`}
           style={{
-            shadowColor: '#6366f1',
+            shadowColor: isDark ? '#4dd0e1' : '#6366f1',
             shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.3,
+            shadowOpacity: 0.4,
             shadowRadius: 12,
             elevation: 8,
           }}
@@ -182,7 +185,7 @@ export default function FavoritesScreen() {
             <Text className="text-white text-lg font-extrabold mb-1">
               Genre Statistics
             </Text>
-            <Text className="text-indigo-200 text-sm">
+            <Text className="text-white/80 text-sm">
               View your watching trends
             </Text>
           </View>
@@ -199,17 +202,17 @@ export default function FavoritesScreen() {
                 statusFilter === status
                   ? status === 'All'
                     ? isDark
-                      ? 'bg-indigo-600'
+                      ? 'bg-[#26c6da]'
                       : 'bg-indigo-600'
                     : getStatusColor(status as WatchStatus)
                   : isDark
-                    ? 'bg-slate-800'
+                    ? 'bg-[#0d3356]'
                     : 'bg-white'
               }`}
               style={statusFilter === status ? {
-                shadowColor: status === 'All' ? '#6366f1' : '#000',
+                shadowColor: status === 'All' ? (isDark ? '#4dd0e1' : '#6366f1') : '#000',
                 shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.25,
+                shadowOpacity: 0.3,
                 shadowRadius: 6,
                 elevation: 4,
               } : {}}>
@@ -218,7 +221,7 @@ export default function FavoritesScreen() {
                   statusFilter === status
                     ? 'text-white'
                     : isDark
-                      ? 'text-slate-300'
+                      ? 'text-[#b0d4e8]'
                       : 'text-slate-700'
                 }`}>
                 {status}
@@ -234,7 +237,7 @@ export default function FavoritesScreen() {
           <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
             {statusFilter === 'All' ? 'No Movies Yet' : `No ${statusFilter} Movies`}
           </Text>
-          <Text className={`text-center text-base ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+          <Text className={`text-center text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
             {statusFilter === 'All' 
               ? 'Start building your collection by adding movies from search'
               : `You don't have any movies marked as "${statusFilter}"`

@@ -16,64 +16,59 @@ export function MovieCard({ movie, onPress }: MovieCardProps) {
     <TouchableOpacity
       onPress={() => onPress(movie)}
       className={`mb-5 rounded-3xl overflow-hidden ${
-        isDark ? 'bg-slate-800/80' : 'bg-white'
+        isDark ? 'bg-[#0d3356]' : 'bg-white'
       }`}
       style={{
         shadowColor: isDark ? '#000' : '#0f172a',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: isDark ? 0.5 : 0.15,
-        shadowRadius: 16,
-        elevation: 8,
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: isDark ? 0.7 : 0.15,
+        shadowRadius: 20,
+        elevation: 12,
       }}
       activeOpacity={0.85}>
       {posterUrl ? (
         <View className="relative">
           <Image
             source={{ uri: posterUrl }}
-            className="w-full h-72"
+            className="w-full h-96"
             resizeMode="cover"
           />
-          {/* Type Badge */}
-          <View
-            className={`absolute top-3 right-3 px-4 py-2 rounded-full ${
-              movie.Type === 'series'
-                ? 'bg-purple-600/90'
-                : movie.Type === 'movie'
-                  ? 'bg-blue-600/90'
-                  : 'bg-slate-600/90'
-            }`}
+          {/* Overlay gradient at bottom */}
+          <View 
+            className="absolute bottom-0 left-0 right-0 p-5"
             style={{
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.3,
-              shadowRadius: 4,
-              elevation: 4,
+              backgroundColor: 'rgba(10, 37, 64, 0.85)',
             }}>
-            <Text className="text-white text-xs font-extrabold uppercase tracking-wide">
-              {movie.Type}
+            <Text className="text-white text-2xl font-extrabold mb-1" numberOfLines={2}>
+              {movie.Title}
             </Text>
+            <View className="flex-row items-center justify-between">
+              <View className={`px-3 py-1 rounded-full ${isDark ? 'bg-[#26c6da]/30' : 'bg-indigo-100'}`}>
+                <Text className={`text-sm font-bold ${isDark ? 'text-[#4dd0e1]' : 'text-indigo-700'}`}>
+                  {movie.Year}
+                </Text>
+              </View>
+              <View
+                className={`px-3 py-1 rounded-full ${
+                  movie.Type === 'series'
+                    ? 'bg-[#26c6da]/30'
+                    : movie.Type === 'movie'
+                      ? 'bg-[#4dd0e1]/30'
+                      : 'bg-slate-600/30'
+                }`}>
+                <Text className="text-white text-xs font-extrabold uppercase tracking-wide">
+                  {movie.Type}
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
       ) : (
-        <View className={`w-full h-72 items-center justify-center ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
-          <Text className={`text-lg ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>🎬</Text>
-          <Text className={`text-sm mt-2 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>No Image</Text>
+        <View className={`w-full h-96 items-center justify-center ${isDark ? 'bg-[#0d3356]' : 'bg-slate-200'}`}>
+          <Text className="text-5xl mb-2">🎬</Text>
+          <Text className={`text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-400'}`}>No Image</Text>
         </View>
       )}
-      
-      <View className="p-5">
-        <Text className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`} numberOfLines={2}>
-          {movie.Title}
-        </Text>
-        
-        <View className="flex-row items-center">
-          <View className={`px-3 py-1 rounded-full ${isDark ? 'bg-indigo-600/20' : 'bg-indigo-100'}`}>
-            <Text className={`text-sm font-semibold ${isDark ? 'text-indigo-400' : 'text-indigo-700'}`}>
-              {movie.Year}
-            </Text>
-          </View>
-        </View>
-      </View>
     </TouchableOpacity>
   );
 }

@@ -16,21 +16,21 @@ export const Button = forwardRef<View, ButtonProps>(
       
       switch (variant) {
         case 'secondary':
-          return `${baseStyles} ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`;
+          return `${baseStyles} ${isDark ? 'bg-[#164a73]' : 'bg-slate-200'}`;
         case 'outline':
-          return `${baseStyles} ${isDark ? 'border-slate-600 bg-transparent' : 'border-slate-300 bg-transparent'} border-2`;
+          return `${baseStyles} ${isDark ? 'border-[#4dd0e1] bg-transparent' : 'border-slate-300 bg-transparent'} border-2`;
         case 'primary':
         default:
-          return `${baseStyles} ${isDark ? 'bg-indigo-600' : 'bg-indigo-600'}`;
+          return `${baseStyles} ${isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'}`;
       }
     };
 
     const getTextStyles = () => {
       switch (variant) {
         case 'secondary':
-          return isDark ? 'text-slate-100' : 'text-slate-900';
+          return isDark ? 'text-white' : 'text-slate-900';
         case 'outline':
-          return isDark ? 'text-slate-100' : 'text-slate-900';
+          return isDark ? 'text-[#4dd0e1]' : 'text-slate-900';
         case 'primary':
         default:
           return 'text-white';
@@ -40,9 +40,9 @@ export const Button = forwardRef<View, ButtonProps>(
     const getShadowStyle = () => {
       if (variant === 'primary') {
         return {
-          shadowColor: '#6366f1',
+          shadowColor: isDark ? '#4dd0e1' : '#6366f1',
           shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.35,
+          shadowOpacity: 0.5,
           shadowRadius: 12,
           elevation: 8,
         };

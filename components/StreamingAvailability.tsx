@@ -42,14 +42,14 @@ export function StreamingAvailability({ sources, region = 'US' }: StreamingAvail
   if (sources.length === 0) {
     return (
       <View className="mb-6">
-        <Text className={`text-xl font-bold mb-3 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+        <Text className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
           Where to Watch
         </Text>
-        <View className={`p-4 rounded-lg ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-          <Text className={`text-center ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+        <View className={`p-4 rounded-lg ${isDark ? 'bg-[#0d3356]' : 'bg-slate-100'}`}>
+          <Text className={`text-center ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
             Streaming info not available for this title
           </Text>
-          <Text className={`text-xs text-center mt-2 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+          <Text className={`text-xs text-center mt-2 ${isDark ? 'text-[#7fb3d1]' : 'text-slate-500'}`}>
             Check back later for updates
           </Text>
         </View>
@@ -92,11 +92,11 @@ export function StreamingAvailability({ sources, region = 'US' }: StreamingAvail
   return (
     <View>
       <View className="flex-row items-center justify-between mb-3">
-        <Text className={`text-xl font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+        <Text className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
           Where to Watch
         </Text>
-        <View className={`px-2 py-1 rounded ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`}>
-          <Text className={`text-xs font-semibold ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+        <View className={`px-2 py-1 rounded ${isDark ? 'bg-[#164a73]' : 'bg-slate-200'}`}>
+          <Text className={`text-xs font-semibold ${isDark ? 'text-white' : 'text-slate-700'}`}>
             {region}
           </Text>
         </View>
@@ -109,7 +109,7 @@ export function StreamingAvailability({ sources, region = 'US' }: StreamingAvail
               className="w-3 h-3 rounded-full mr-2"
               style={{ backgroundColor: getStreamingTypeColor(type) }}
             />
-            <Text className={`text-lg font-semibold ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+            <Text className={`text-lg font-semibold ${isDark ? 'text-white' : 'text-slate-800'}`}>
               {formatStreamingType(type)}
             </Text>
           </View>
@@ -120,20 +120,20 @@ export function StreamingAvailability({ sources, region = 'US' }: StreamingAvail
                 key={`${source.source_id}-${index}`}
                 onPress={() => handleSourcePress(source)}
                 className={`px-4 py-2 rounded-lg ${
-                  isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'
+                  isDark ? 'bg-[#0d3356] border-[#164a73]' : 'bg-white border-slate-200'
                 } border`}
                 disabled={!source.web_url && !source.ios_url && !source.android_url}>
                 <View>
-                  <Text className={`font-medium ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
+                  <Text className={`font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>
                     {source.name}
                   </Text>
                   {source.format && (
-                    <Text className={`text-xs mt-0.5 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+                    <Text className={`text-xs mt-0.5 ${isDark ? 'text-[#7fb3d1]' : 'text-slate-500'}`}>
                       {source.format.toUpperCase()}
                     </Text>
                   )}
                   {source.price && source.price > 0 && (
-                    <Text className={`text-xs mt-1 font-semibold ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                    <Text className={`text-xs mt-1 font-semibold ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                       {currencySymbol}{source.price.toFixed(2)}
                     </Text>
                   )}
@@ -144,7 +144,7 @@ export function StreamingAvailability({ sources, region = 'US' }: StreamingAvail
         </View>
       ))}
 
-      <Text className={`text-xs mt-2 ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+      <Text className={`text-xs mt-2 ${isDark ? 'text-[#7fb3d1]' : 'text-slate-500'}`}>
         Tap on a platform to open in browser
       </Text>
     </View>

@@ -5,6 +5,7 @@ import { Stack } from 'expo-router';
 import { View, ActivityIndicator, Text } from 'react-native';
 import { ThemeProvider } from '../context/ThemeContext';
 import { initDatabase, rebuildGenreStats } from '../services/database';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Layout() {
   const [dbReady, setDbReady] = useState(false);
@@ -37,17 +38,20 @@ export default function Layout() {
 
   if (!dbReady) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0f172a' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0a2540' }}>
         <Text style={{ fontSize: 48, marginBottom: 20 }}>🎬</Text>
-        <ActivityIndicator size="large" color="#818cf8" />
-        <Text style={{ color: '#94a3b8', marginTop: 16, fontSize: 16 }}>Loading MovieTracker...</Text>
+        <ActivityIndicator size="large" color="#4dd0e1" />
+        <Text style={{ color: '#b0d4e8', marginTop: 16, fontSize: 16 }}>Loading MovieTracker...</Text>
       </View>
     );
   }
 
   return (
+    <SafeAreaView style={{ flex: 1 }}>
+
     <ThemeProvider>
       <Stack />
     </ThemeProvider>
+    </SafeAreaView>
   );
 }

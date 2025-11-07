@@ -63,17 +63,18 @@ export default function Home() {
   };
 
   return (
-    <View className={`flex flex-1 ${isDark ? 'bg-slate-950' : 'bg-slate-50'}`}>
+    <View className={`flex flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen 
         options={{ 
           title: 'MovieTracker',
           headerStyle: {
-            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+            backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
-          headerTintColor: isDark ? '#f1f5f9' : '#0f172a',
+          headerTintColor: isDark ? '#ffffff' : '#0f172a',
           headerTitleStyle: {
             fontWeight: 'bold',
             fontSize: 20,
+            color: isDark ? '#ffffff' : '#0f172a',
           },
           headerRight: () => <ThemeToggle variant="icon" className="mr-2" />,
           headerShadowVisible: false,
@@ -85,20 +86,22 @@ export default function Home() {
         keyExtractor={(item) => item.imdbID}
         ListHeaderComponent={() => (
           <View className="px-5 pt-6 pb-3">
-            {/* Hero Section */}
+            {/* Hero Section with Avatar-inspired styling */}
             <View className="mb-6">
-              <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Discover
+              <Text className={`text-5xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}
+                style={{ letterSpacing: 1 }}>
+                Movies
               </Text>
-              <Text className={`text-base ${isDark ? 'text-indigo-400' : 'text-indigo-600'} font-medium`}>
-                Trending movies and series
+              <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-indigo-600'} font-medium`}
+                style={{ letterSpacing: 0.5 }}>
+                Trending collection
               </Text>
             </View>
             
             {loading && (
               <View className="py-12 items-center">
-                <ActivityIndicator size="large" color={isDark ? '#818cf8' : '#6366f1'} />
-                <Text className={`mt-3 text-sm ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                <ActivityIndicator size="large" color={isDark ? '#4dd0e1' : '#6366f1'} />
+                <Text className={`mt-3 text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
                   Loading content...
                 </Text>
               </View>
@@ -123,15 +126,15 @@ export default function Home() {
         }
       />
 
-      {/* Bottom Navigation Bar */}
+      {/* Bottom Navigation Bar - Avatar theme */}
       <View 
         className={`absolute bottom-0 left-0 right-0 px-6 pt-4 pb-6 ${
-          isDark ? 'bg-slate-900/95' : 'bg-white/95'
+          isDark ? 'bg-[#0d3356]/95' : 'bg-white/95'
         }`}
         style={{
           shadowColor: '#000',
           shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.15,
+          shadowOpacity: isDark ? 0.5 : 0.15,
           shadowRadius: 12,
           elevation: 15,
         }}>
@@ -139,12 +142,12 @@ export default function Home() {
           <TouchableOpacity
             onPress={() => router.push('/movies')}
             className={`flex-1 py-4 rounded-2xl items-center justify-center ${
-              isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+              isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
             }`}
             style={{
-              shadowColor: isDark ? '#6366f1' : '#4f46e5',
+              shadowColor: isDark ? '#4dd0e1' : '#4f46e5',
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
+              shadowOpacity: 0.4,
               shadowRadius: 8,
               elevation: 6,
             }}
@@ -155,12 +158,12 @@ export default function Home() {
           <TouchableOpacity
             onPress={() => router.push('/favorites')}
             className={`flex-1 py-4 rounded-2xl items-center justify-center ${
-              isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+              isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
             }`}
             style={{
-              shadowColor: isDark ? '#6366f1' : '#4f46e5',
+              shadowColor: isDark ? '#4dd0e1' : '#4f46e5',
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
+              shadowOpacity: 0.4,
               shadowRadius: 8,
               elevation: 6,
             }}
@@ -171,12 +174,12 @@ export default function Home() {
           <TouchableOpacity
             onPress={() => router.push('/genre-stats')}
             className={`flex-1 py-4 rounded-2xl items-center justify-center ${
-              isDark ? 'bg-indigo-600' : 'bg-indigo-600'
+              isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
             }`}
             style={{
-              shadowColor: isDark ? '#6366f1' : '#4f46e5',
+              shadowColor: isDark ? '#4dd0e1' : '#4f46e5',
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
+              shadowOpacity: 0.4,
               shadowRadius: 8,
               elevation: 6,
             }}
