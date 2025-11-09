@@ -6,9 +6,13 @@ import { View, ActivityIndicator, Text } from 'react-native';
 import { ThemeProvider } from '../context/ThemeContext';
 import { initDatabase, rebuildGenreStats } from '../services/database';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
 
 export default function Layout() {
   const [dbReady, setDbReady] = useState(false);
+  const [fontsLoaded] = useFonts({
+    SourceCodePro: require('../assets/fonts/SourceCodePro-VariableFont_wght.ttf'),
+  });
 
   useEffect(() => {
     // Initialize database before rendering any screens
@@ -36,12 +40,12 @@ export default function Layout() {
     setup();
   }, []);
 
-  if (!dbReady) {
+  if (!dbReady || !fontsLoaded) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0a2540' }}>
         <Text style={{ fontSize: 48, marginBottom: 20 }}>🎬</Text>
         <ActivityIndicator size="large" color="#4dd0e1" />
-        <Text style={{ color: '#b0d4e8', marginTop: 16, fontSize: 16 }}>Loading MovieTracker...</Text>
+        <Text style={{ color: '#b0d4e8', marginTop: 16, fontSize: 16 }}>Loading CineTrack...</Text>
       </View>
     );
   }

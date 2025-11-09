@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
@@ -182,7 +182,7 @@ export default function GenreStatsScreen() {
     <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
-          title: 'MovieTracker',
+          title: 'CineTrack',
           headerStyle: {
             backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
@@ -199,53 +199,53 @@ export default function GenreStatsScreen() {
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View className="px-6 pt-6 pb-4">
-          <Text className={`text-4xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            Statistics
-          </Text>
-          <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-pink-600'} font-medium`}>
-            Your watching patterns visualized
-          </Text>
-        </View>
-
-        {/* Rebuild Button */}
-        <View className="px-6 mb-5">
-          <TouchableOpacity
-            onPress={handleRebuild}
-            disabled={rebuilding}
-            className={`p-4 rounded-2xl ${
-              rebuilding ? 'bg-slate-500' : isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
-            }`}
-            style={!rebuilding ? {
-              shadowColor: isDark ? '#4dd0e1' : '#6366f1',
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.5,
-              shadowRadius: 8,
-              elevation: 6,
-            } : {}}>
-            <Text className="text-white text-center font-bold text-base">
-              {rebuilding ? '⏳ Rebuilding Stats...' : '🔄 Rebuild Statistics'}
-            </Text>
-          </TouchableOpacity>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-1">
+              <Text className={`text-4xl font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                Statistics
+              </Text>
+            </View>
+            
+            {/* Refresh Button */}
+            <TouchableOpacity
+              onPress={handleRebuild}
+              disabled={rebuilding}
+              className={`px-3 py-2 rounded-xl ${
+                rebuilding ? 'bg-slate-500' : isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
+              }`}
+              style={!rebuilding ? {
+                shadowColor: isDark ? '#4dd0e1' : '#6366f1',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.4,
+                shadowRadius: 4,
+                elevation: 4,
+              } : {}}>
+              <Text className="text-white text-lg">
+                {rebuilding ? '⏳' : '🔄'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Loading State */}
         {loading && (
           <View className="items-center py-12">
-            <Text className={isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}>
-              Loading statistics...
+            <ActivityIndicator size="large" color={isDark ? '#4dd0e1' : '#6366f1'} />
+            <Text className={`mt-3 text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
+              Loading your stats...
             </Text>
           </View>
         )}
 
         {/* No Data State */}
         {!loading && stats.length === 0 && (
-          <View className="items-center py-12">
+          <View className="items-center py-12 px-6">
             <Text className="text-6xl mb-4">📊</Text>
             <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              No Statistics Yet
+              No Stats Available
             </Text>
             <Text className={`text-center text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
-              Add movies to your library and mark them as completed to see your genre statistics
+              Mark movies as "Completed" in your library to see genre statistics
             </Text>
           </View>
         )}
@@ -339,13 +339,13 @@ export default function GenreStatsScreen() {
               }}
             >
               <Text className="text-white text-2xl font-extrabold mb-5">
-                Your Statistics
+                Your Insights
               </Text>
               
               <View className="space-y-4">
                 <View className="flex-row justify-between items-center">
                   <Text className="text-[#b0d4e8] text-base font-medium">
-                    Total genres tracked
+                    Genres tracked
                   </Text>
                   <Text className="text-white text-xl font-extrabold">
                     {summary.totalGenres}
@@ -373,7 +373,7 @@ export default function GenreStatsScreen() {
                 {getTopGenre() && (
                   <View className="flex-row justify-between items-center pt-4 mt-2 border-t border-[#4dd0e1]/30">
                     <Text className="text-[#b0d4e8] text-base font-medium">
-                      Top genre
+                      Favorite genre
                     </Text>
                     <Text className="text-[#4dd0e1] text-xl font-extrabold">
                       {getTopGenre()!.genre} ({getTopGenre()!.completed_count})
@@ -384,7 +384,7 @@ export default function GenreStatsScreen() {
             </View>
             
             <Text className="text-[#b0d4e8]/70 text-sm mt-4 text-center">
-              💡 Movies with multiple genres count toward each genre
+              💡 Multi-genre movies count toward each category
             </Text>
           </View>
         )}

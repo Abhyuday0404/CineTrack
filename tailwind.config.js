@@ -4,7 +4,11 @@ module.exports = {
   darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        sans: ['SourceCodePro', 'system-ui', 'sans-serif'],
+      },
+    },
   },
   plugins: [],
 };

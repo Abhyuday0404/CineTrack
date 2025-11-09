@@ -51,7 +51,7 @@ export default function MoviesScreen() {
     <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
-          title: 'MovieTracker',
+          title: 'CineTrack',
           headerStyle: {
             backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
@@ -71,11 +71,11 @@ export default function MoviesScreen() {
         <View className="mb-5">
           <Text className={`text-5xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}
             style={{ letterSpacing: 1 }}>
-            Search
+            Browse
           </Text>
           <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-indigo-600'} font-medium`}
             style={{ letterSpacing: 0.5 }}>
-            Find your favorites
+            Search for anything
           </Text>
         </View>
 
@@ -168,7 +168,7 @@ export default function MoviesScreen() {
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={isDark ? '#4dd0e1' : '#6366f1'} />
           <Text className={`mt-3 text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
-            Searching...
+            Finding results...
           </Text>
         </View>
       )}
@@ -177,7 +177,7 @@ export default function MoviesScreen() {
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-5xl mb-4">🎬</Text>
           <Text className={`text-lg font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-700'}`}>
-            Oops!
+            No Results Found
           </Text>
           <Text className={`text-center ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
             {error}
@@ -189,10 +189,10 @@ export default function MoviesScreen() {
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-6xl mb-5">🎥</Text>
           <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            Ready to Search
+            Start Exploring
           </Text>
           <Text className={`text-center text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
-            Enter a movie or series name above to discover amazing content
+            Search for any movie or series to get started
           </Text>
         </View>
       )}

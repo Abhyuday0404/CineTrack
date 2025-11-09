@@ -1,7 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { StreamingSource } from './watchmode';
 
-export type WatchStatus = 'To Watch' | 'Watching' | 'Completed' | 'Dropped';
+export type WatchStatus = 'To Watch' | 'Watching' | 'Completed';
 
 export interface Movie {
   imdbID: string;

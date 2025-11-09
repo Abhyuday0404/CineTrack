@@ -14,7 +14,7 @@ export default function FavoritesScreen() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<WatchStatus | 'All'>('All');
 
-  const statusOptions: (WatchStatus | 'All')[] = ['All', 'To Watch', 'Watching', 'Completed', 'Dropped'];
+  const statusOptions: (WatchStatus | 'All')[] = ['All', 'To Watch', 'Watching', 'Completed'];
 
   useFocusEffect(
     React.useCallback(() => {
@@ -43,8 +43,6 @@ export default function FavoritesScreen() {
         return isDark ? 'bg-green-600' : 'bg-green-500';
       case 'Completed':
         return isDark ? 'bg-purple-600' : 'bg-purple-500';
-      case 'Dropped':
-        return isDark ? 'bg-red-600' : 'bg-red-500';
       default:
         return isDark ? 'bg-slate-600' : 'bg-slate-500';
     }
@@ -141,7 +139,7 @@ export default function FavoritesScreen() {
     <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
-          title: 'MovieTracker',
+          title: 'CineTrack',
           headerStyle: {
             backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
@@ -157,48 +155,23 @@ export default function FavoritesScreen() {
       />
 
       {/* Header Section */}
-      <View className="px-5 pt-6 pb-3">
-        <Text className={`text-5xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}
-          style={{ letterSpacing: 1 }}>
+      <View className="px-5 pt-3 pb-2">
+        <Text className={`text-3xl font-extrabold mb-1 ${isDark ? 'text-white' : 'text-slate-900'}`}
+          style={{ letterSpacing: 0.3 }}>
           Library
         </Text>
-        <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-purple-600'} font-medium mb-5`}
-          style={{ letterSpacing: 0.5 }}>
+        <Text className={`text-sm ${isDark ? 'text-[#4dd0e1]' : 'text-purple-600'} font-medium mb-3`}
+          style={{ letterSpacing: 0.2 }}>
           Your collection
         </Text>
 
-        {/* Genre Stats Button */}
-        <TouchableOpacity
-          onPress={() => router.push('/genre-stats')}
-          className={`mb-5 p-5 rounded-3xl flex-row items-center justify-between ${
-            isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
-          }`}
-          style={{
-            shadowColor: isDark ? '#4dd0e1' : '#6366f1',
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.4,
-            shadowRadius: 12,
-            elevation: 8,
-          }}
-          activeOpacity={0.85}>
-          <View className="flex-1">
-            <Text className="text-white text-lg font-extrabold mb-1">
-              Genre Statistics
-            </Text>
-            <Text className="text-white/80 text-sm">
-              View your watching trends
-            </Text>
-          </View>
-          <Text className="text-white text-2xl font-bold">›</Text>
-        </TouchableOpacity>
-
         {/* Status Filter Pills */}
-        <View className="flex-row flex-wrap gap-2 mb-4">
+        <View className="flex-row gap-2 mb-4">
           {statusOptions.map((status) => (
             <TouchableOpacity
               key={status}
               onPress={() => setStatusFilter(status)}
-              className={`px-4 py-3 rounded-2xl ${
+              className={`px-4 py-3 rounded-xl flex-1 items-center justify-center ${
                 statusFilter === status
                   ? status === 'All'
                     ? isDark
@@ -213,10 +186,12 @@ export default function FavoritesScreen() {
                 shadowColor: status === 'All' ? (isDark ? '#4dd0e1' : '#6366f1') : '#000',
                 shadowOffset: { width: 0, height: 2 },
                 shadowOpacity: 0.3,
-                shadowRadius: 6,
+                shadowRadius: 5,
                 elevation: 4,
               } : {}}>
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 className={`text-sm font-bold ${
                   statusFilter === status
                     ? 'text-white'
@@ -224,7 +199,7 @@ export default function FavoritesScreen() {
                       ? 'text-[#b0d4e8]'
                       : 'text-slate-700'
                 }`}>
-                {status}
+                {status === 'To Watch' ? 'To Watch' : status}
               </Text>
             </TouchableOpacity>
           ))}
@@ -235,12 +210,12 @@ export default function FavoritesScreen() {
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-6xl mb-5">💜</Text>
           <Text className={`text-2xl font-bold mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            {statusFilter === 'All' ? 'No Movies Yet' : `No ${statusFilter} Movies`}
+            {statusFilter === 'All' ? 'Your Library is Empty' : `No ${statusFilter} Movies`}
           </Text>
           <Text className={`text-center text-base ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
             {statusFilter === 'All' 
-              ? 'Start building your collection by adding movies from search'
-              : `You don't have any movies marked as "${statusFilter}"`
+              ? 'Add movies from Browse to build your collection'
+              : `No movies marked as "${statusFilter}" yet`
             }
           </Text>
         </View>
@@ -250,9 +225,38 @@ export default function FavoritesScreen() {
         data={favorites}
         keyExtractor={(item) => item.imdbID}
         renderItem={renderMovie}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
         showsVerticalScrollIndicator={false}
       />
+
+      {/* Bottom Navigation Bar */}
+      <View 
+        className={`absolute bottom-0 left-0 right-0 px-6 pt-4 pb-6 ${
+          isDark ? 'bg-[#0d3356]/95' : 'bg-white/95'
+        }`}
+        style={{
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: isDark ? 0.5 : 0.15,
+          shadowRadius: 12,
+          elevation: 15,
+        }}>
+        <TouchableOpacity
+          onPress={() => router.push('/genre-stats')}
+          className={`py-4 rounded-2xl items-center justify-center ${
+            isDark ? 'bg-[#26c6da]' : 'bg-indigo-600'
+          }`}
+          style={{
+            shadowColor: isDark ? '#4dd0e1' : '#4f46e5',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.4,
+            shadowRadius: 8,
+            elevation: 6,
+          }}
+          activeOpacity={0.8}>
+          <Text className="text-white text-base font-bold">Genre Stats</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }

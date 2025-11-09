@@ -32,7 +32,7 @@ export default function MovieDetailsScreen() {
   const [watchStatus, setWatchStatus] = useState<WatchStatus | null>(null);
   const [showStatusMenu, setShowStatusMenu] = useState(false);
 
-  const watchStatusOptions: WatchStatus[] = ['To Watch', 'Watching', 'Completed', 'Dropped'];
+  const watchStatusOptions: WatchStatus[] = ['To Watch', 'Watching', 'Completed'];
 
   useEffect(() => {
     if (id) {
@@ -167,8 +167,6 @@ export default function MovieDetailsScreen() {
         return isDark ? 'bg-green-600' : 'bg-green-500';
       case 'Completed':
         return isDark ? 'bg-purple-600' : 'bg-purple-500';
-      case 'Dropped':
-        return isDark ? 'bg-red-600' : 'bg-red-500';
     }
   };
 
@@ -200,7 +198,7 @@ export default function MovieDetailsScreen() {
     <View className={`flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen
         options={{
-          title: 'MovieTracker',
+          title: 'CineTrack',
           headerStyle: {
             backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
@@ -408,9 +406,12 @@ export default function MovieDetailsScreen() {
               ) : (
                 <TouchableOpacity
                   onPress={() => setShowStatusMenu(true)}
-                  className={`py-3 px-4 rounded-lg ${watchStatus ? getStatusColor(watchStatus) : isDark ? 'bg-[#0d3356]' : 'bg-slate-200'}`}>
+                  className={`py-3 px-4 rounded-lg flex-row items-center justify-between ${watchStatus ? getStatusColor(watchStatus) : isDark ? 'bg-[#0d3356]' : 'bg-slate-200'}`}>
                   <Text className={`font-semibold ${watchStatus ? 'text-white' : isDark ? 'text-[#b0d4e8]' : 'text-slate-700'}`}>
                     {watchStatus || 'Set Watch Status'}
+                  </Text>
+                  <Text className={`font-semibold text-2xl ${watchStatus ? 'text-white' : isDark ? 'text-[#b0d4e8]' : 'text-slate-700'}`}>
+                    {showStatusMenu ? '▴' : '▾'}
                   </Text>
                 </TouchableOpacity>
               )}

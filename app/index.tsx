@@ -66,7 +66,7 @@ export default function Home() {
     <View className={`flex flex-1 ${isDark ? 'bg-[#0a2540]' : 'bg-slate-50'}`}>
       <Stack.Screen 
         options={{ 
-          title: 'MovieTracker',
+          title: 'CineTrack',
           headerStyle: {
             backgroundColor: isDark ? '#0a2540' : '#ffffff',
           },
@@ -90,11 +90,11 @@ export default function Home() {
             <View className="mb-6">
               <Text className={`text-5xl font-extrabold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}
                 style={{ letterSpacing: 1 }}>
-                Movies
+                Discover
               </Text>
               <Text className={`text-base ${isDark ? 'text-[#4dd0e1]' : 'text-indigo-600'} font-medium`}
                 style={{ letterSpacing: 0.5 }}>
-                Trending collection
+                Popular picks for you
               </Text>
             </View>
             
@@ -102,7 +102,7 @@ export default function Home() {
               <View className="py-12 items-center">
                 <ActivityIndicator size="large" color={isDark ? '#4dd0e1' : '#6366f1'} />
                 <Text className={`mt-3 text-sm ${isDark ? 'text-[#b0d4e8]' : 'text-slate-600'}`}>
-                  Loading content...
+                  Discovering movies...
                 </Text>
               </View>
             )}
@@ -119,7 +119,7 @@ export default function Home() {
           !loading ? (
             <View className="items-center justify-center py-12">
               <Text className={`text-lg ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
-                No movies available
+                No movies to display
               </Text>
             </View>
           ) : null
@@ -152,7 +152,7 @@ export default function Home() {
               elevation: 6,
             }}
             activeOpacity={0.8}>
-            <Text className="text-white text-base font-bold">Browse</Text>
+            <Text className="text-white text-base font-bold">Search</Text>
           </TouchableOpacity>
           
           <TouchableOpacity
